@@ -51,8 +51,16 @@ Metrics and data needed for each question:
 
 ```
 GA4 sample (BigQuery public) ──┐
-                               ├─> bronze (raw) ─> silver (one row per entity) ─> gold (star schema) ─> dashboard
-CRM leads (synthetic, Python) ─┘                         └─ lead ↔ user identity
+                               ├─> bronze (raw)
+CRM leads (synthetic, Python) ─┘      │
+                                      ▼
+                               silver (one row per entity)
+                                      │   └─ lead ↔ user identity
+                                      ▼
+                               gold (star schema)
+                                      │
+                                      ▼
+                               dashboard
 ```
 
 ## 5. Problems found in the data so far

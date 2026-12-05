@@ -30,8 +30,16 @@ Each question is stated as the decision it supports in the [north star](docs/00-
 
 ```
 GA4 sample (BigQuery public) ──┐
-                               ├─> bronze (raw) ─> silver (one row per entity) ─> gold (star schema) ─> dashboard
-CRM leads (synthetic, Python) ─┘
+                               ├─> bronze (raw)
+CRM leads (synthetic, Python) ─┘      │
+                                      ▼
+                               silver (one row per entity)
+                                      │
+                                      ▼
+                               gold (star schema)
+                                      │
+                                      ▼
+                               dashboard
 ```
 
 Planned, not built. Table by table, with the grain of each: [layer-design.md](docs/architecture/layer-design.md).
