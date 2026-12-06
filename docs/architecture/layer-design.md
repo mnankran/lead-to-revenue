@@ -25,7 +25,9 @@ would protect the operation from losing data. Not built: it needs billing, outsi
 
 | Table | Grain (1 row = ...) | Notes |
 |---|---|---|
-| | | |
+| `events_*` (the GA4 export, read in place) | One event | One table per day (`events_YYYYMMDD`). Nested: event parameters and purchased items come as lists inside the row. No copy, no load columns: each table already carries its date |
+| `crm_lead_captures` | One capture: each time someone left a contact (10% off popup, newsletter, sign-up, abandoned cart, checkout) | The same person can appear in several rows. Each row carries the lead ID, the form, the source, the date and the pseudo ID of the device the form was filled on (empty when it escaped). Dirty on purpose. Load columns: `_loaded_at`, `_source_file` |
+| `crm_survey_responses` | One lead who answered the survey | One column per question, linked to the lead by the lead ID. Load columns: `_loaded_at`, `_source_file` |
 
 ## Silver — clean, typed, deduplicated
 

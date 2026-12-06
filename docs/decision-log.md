@@ -56,6 +56,30 @@ of leads with no match is realistic.
 
 See: [Finding 3](architecture/dataset-findings.md#finding-3) · [ADR-0001](adr/ADR-0001-dataset-ga4-plus-synthetic-leads.md)
 
+### 2026-12-06 — Bronze has three tables: GA4 events, lead captures and survey responses
+
+**Forced by:** designing the bronze layer (Onda 0): one table per source, and the grain of each.
+
+GA4 stays as exported: one row per event.
+
+Leads are one row per capture, not one row per contact. I need to work the pseudo IDs of the same person: each form
+brings the pseudo ID of the device it was filled on, so a person who left a contact on the computer and bought on the
+phone has two rows with two pseudo IDs. Each capture is also a touchpoint. I rejected one row per contact, the way
+ActiveCampaign exports contacts: the pseudo IDs would have to fit in a list inside one row, and the order of the
+touchpoints would be lost.
+
+The survey is one row per lead who answered, with one column per question. I keep the survey the way survey tools
+and CRMs export it. Bronze stores data as it arrives; if an analysis needs one row per answer, silver can reshape it.
+The survey is validated: its questions are already validated, so they will hardly change, and a new question
+turning into a new column is not a real risk.
+
+The two CRM tables get load columns, `_loaded_at` and `_source_file`. The project simulates a real company that
+loads the CRM every day, and these columns say which load brought each row, so a bad load can be found and redone.
+The lead ID says who the lead is, not when the row arrived. GA4 does not need them: each export table already
+carries its date.
+
+See: [layer-design.md](architecture/layer-design.md)
+
 <!-- Entries to write (in first person, in English). The title and "Forced by" are drafted; the reasoning is yours.
 
 ### 2026-11-22 — The product question (Q6) is core, with a fallback if repeat purchase is too rare
