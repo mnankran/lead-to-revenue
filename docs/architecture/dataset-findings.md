@@ -67,7 +67,7 @@ None of `generate_lead`, `sign_up` or `login` is among them.
 becomes a known contact, so "leads that become buyers" cannot be measured from GA4 alone.
 
 **What changed.** Confirms with data why the project needs a separate leads table
-([ADR-0001](../adr/ADR-0001-dataset-ga4-plus-synthetic-leads.md), still to be written).
+([ADR-0001](../adr/ADR-0001-dataset-ga4-plus-synthetic-leads.md)).
 
 ---
 
