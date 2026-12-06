@@ -31,9 +31,19 @@ would protect the operation from losing data. Not built: it needs billing, outsi
 
 ## Silver — clean, typed, deduplicated
 
+Draft: the set is checked again when gold is designed. Every gold table has to come from a silver table.
+
 | Table | Grain (1 row = ...) | Main transformations |
 |---|---|---|
-| | | |
+| `ga4_events` | One event | Event parameters unnested into columns; timestamp from microseconds to date and time; session key = `user_pseudo_id` + `ga_session_id` |
+| `ga4_sessions` | One session (`user_pseudo_id` + `ga_session_id`) | Source, device and start time of each session ([Finding 1](dataset-findings.md#finding-1)) |
+| `ga4_users` | One pseudo ID | First visit date and first source (channel = first touch) |
+| `ga4_orders` | One order (`transaction_id`) | Duplicated `transaction_id`s removed; value and date |
+| `ga4_order_items` | One product in one order | The `items` list unnested |
+| `crm_leads` | One capture | Emails lowercased and trimmed; phones as digits with country code; dates typed; empty pseudo ID set to null |
+| `crm_users` | One user (a person, or a household sharing a device) | Captures joined by pseudo ID, then email, then phone ([ADR-0003](../adr/ADR-0003-identity-rule.md)); latest name, email and phone; first capture date and first source |
+| `identity_map` | One pair: CRM user + pseudo ID | Links each person to all of their pseudo IDs, the bridge to the GA4 tables |
+| `crm_survey_responses` | One lead who answered the survey | Typed; linked to the CRM user |
 
 ## Gold — star schema for the funnel
 
@@ -44,7 +54,12 @@ would protect the operation from losing data. Not built: it needs billing, outsi
 ## The hard part: lead ↔ user identity
 
 GA4 has `user_pseudo_id` and no email. The CRM has email and phone. How will a lead be linked to a GA4 user?
-Write the options here and open an ADR ([docs/adr/](../adr/)).
+
+Rule: captures are checked by pseudo ID first, then email, then phone. If any key matches, they belong to the same
+user, in a chain. Two people on the same computer become one user: a household. `crm_leads` keeps every capture;
+`crm_users` keeps the latest information. Name is not used. See [ADR-0003](../adr/ADR-0003-identity-rule.md).
+
+The path from a person to GA4: `crm_users` → `identity_map` → pseudo IDs → `ga4_sessions`.
 
 Not every lead will match. The pseudo ID only reaches the CRM if the form captures the cookie, and part of it always
 escapes: Meta lead ads, a sign-up on one device and a purchase on another, a refused cookie, an ad blocker. A slice

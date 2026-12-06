@@ -29,3 +29,4 @@ An ADR is written **when the decision is made**, in first person, by me. A super
 |---|---|---|---|
 | [0001](ADR-0001-dataset-ga4-plus-synthetic-leads.md) | Public GA4 sample plus a synthetic CRM leads table | Accepted | Low |
 | [0002](ADR-0002-warehouse-bigquery.md) | BigQuery, not Databricks, for Project 1 | Accepted | Pending |
+| [0003](ADR-0003-identity-rule.md) | One user = captures that share a pseudo ID, an email or a phone; a household becomes one user | Accepted | High |
