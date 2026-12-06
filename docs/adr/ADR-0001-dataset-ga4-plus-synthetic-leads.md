@@ -87,6 +87,9 @@ cost would be in silver, where the cleaning happens. If the formats differ (a da
 in another format), the cleaning would need more work. The logic would already be built, and gold would already be
 shaped to give the information I want.
 
+That is why the cost is low. It is not a money cost: it is the work of one person adapting the silver cleaning so
+that gold receives what it needs.
+
 At the same time, the switch would be valuable: real leads arriving with real website traffic would validate
 whether the data I generated matches reality.
 
