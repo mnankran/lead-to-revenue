@@ -28,4 +28,4 @@ An ADR is written **when the decision is made**, in first person, by me. A super
 | ADR | Title | Status | Reversal cost |
 |---|---|---|---|
 | [0001](ADR-0001-dataset-ga4-plus-synthetic-leads.md) | Public GA4 sample plus a synthetic CRM leads table | Accepted | Low |
-| [0002](ADR-0002-warehouse-bigquery.md) | BigQuery, not Databricks, for Project 1 | Draft | — |
+| [0002](ADR-0002-warehouse-bigquery.md) | BigQuery, not Databricks, for Project 1 | Accepted | Pending |
