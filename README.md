@@ -63,6 +63,7 @@ This project is in its first phase. The table is split so that what is planned i
 | Area | Status |
 |---|---|
 | Bronze, silver and gold layers | Designed on paper next ([layer-design.md](docs/architecture/layer-design.md)) |
+| Backup of the raw GA4 data in Cloud Storage | Designed only, not built: it needs billing, outside the BigQuery Sandbox ([decision log](docs/decision-log.md)) |
 | Channel definition | Open decision: user-level first source vs. session-level source |
 | Synthetic CRM leads (Q4, Q5) | Planned for December 2026, generated in Python |
 | dbt models and data tests | Planned from February 2027 |

@@ -12,9 +12,16 @@ and how the layers connect. Take a photo of the drawing and save it in `docs/arc
 | Source | Where | Notes |
 |---|---|---|
 | GA4 events | `bigquery-public-data.ga4_obfuscated_sample_ecommerce.events_*` | Nested schema, one table per day, 2020-11-01 to 2021-01-31 |
-| CRM leads | Synthetic, generated in Python (December 2026) | Dirty on purpose: emails, phones, duplicates |
+| CRM leads | Synthetic, generated in Python (December 2026) | Anyone who left a contact: 10% off popup, newsletter, sign-up, abandoned cart with an email. Every buyer becomes a contact at checkout. Name, email and phone. Some leads have no pseudo ID, on purpose. Dirty on purpose: emails, phones, duplicates |
+| CRM survey | Synthetic, generated in Python with the leads | Answered right after the sign-up or later, linked to the lead in the CRM. Shows who the good, buying leads are |
 
 ## Bronze — raw, untouched
+
+The public sample plays the role of the company's GA4 export. Bronze reads it where it is stored, in BigQuery.
+
+**Backup of the raw data (designed, not built).** A second copy of the GA4 raw tables, exported as files to Cloud
+Storage, so the raw data exists in two places. The GA4 export does not re-send past days, so this copy is what
+would protect the operation from losing data. Not built: it needs billing, outside the BigQuery Sandbox.
 
 | Table | Grain (1 row = ...) | Notes |
 |---|---|---|
@@ -37,8 +44,12 @@ and how the layers connect. Take a photo of the drawing and save it in `docs/arc
 GA4 has `user_pseudo_id` and no email. The CRM has email and phone. How will a lead be linked to a GA4 user?
 Write the options here and open an ADR ([docs/adr/](../adr/)).
 
+Not every lead will match. The pseudo ID only reaches the CRM if the form captures the cookie, and part of it always
+escapes: Meta lead ads, a sign-up on one device and a purchase on another, a refused cookie, an ad blocker. A slice
+of leads with no pseudo ID is realistic. See the [decision log](../decision-log.md).
+
 ## Open decisions
 
-- [ ] Bronze as a view over the public dataset vs. a copy in my own dataset
+- [x] Bronze as a view over the public dataset vs. a copy in my own dataset: neither. Bronze is the GA4 export as stored in BigQuery, read from the source, with a backup copy in Cloud Storage that is designed, not built (decision log, 2026-12-06)
 - [ ] Date window: all 92 days vs. a smaller window (cost)
 - [ ] Channel, lead ↔ user identity and order vs. order-item grain: see [north star §11](../00-north-star.md#11-open-decisions)

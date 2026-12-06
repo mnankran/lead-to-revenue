@@ -23,6 +23,39 @@ Corrections never overwrite: the original entry stays, and a new one explains wh
 The first decision of the project, the data source, is recorded in
 [ADR-0001](adr/ADR-0001-dataset-ga4-plus-synthetic-leads.md).
 
+### 2026-12-06 — GA4 bronze is the GA4 export as stored in BigQuery, with a backup copy in Cloud Storage (designed, not built)
+
+**Forced by:** drawing the bronze layer (Onda 0), treating the project as a real company. The GA4 export does not
+re-send past days: a raw table that is lost is gone for good.
+
+This project simulates a real company. The public sample plays the role of the company's GA4 export. BigQuery
+already has the integration with GA4: bronze is simply the GA4 data stored in BigQuery, and the storage cost is low.
+Silver is where I work the data to keep only what I want.
+
+On top of that, the raw data gets a second copy in another place, Cloud Storage, to have duplicate raw data and give
+the operation security. This part is theoretical: I am not building it. It would need billing turned on, outside
+the BigQuery Sandbox.
+
+I rejected keeping the backup in another BigQuery dataset. It would sit in the same project as the original, so one
+failure could take both, and in the Sandbox every table I create expires after 60 days.
+
+See: [layer-design.md](architecture/layer-design.md)
+
+### 2026-12-06 — A lead is anyone who left a contact, not a `generate_lead` event
+
+**Forced by:** Finding 3 (the GA4 sample has no `generate_lead` event) and how an ecommerce store captures contacts.
+
+I am not using `generate_lead`. In an ecommerce store, a lead is anyone who left a contact: the 10% off popup, the
+newsletter, a sign-up, an abandoned cart with an email. And every buyer becomes a contact, because the checkout asks
+for an email.
+
+Some leads will have no pseudo ID, on purpose. The cookie only reaches the CRM if the form captures it, and even with
+a well-built GTM setup part of it escapes: Meta lead ads (the person fills the form inside Instagram and never
+visits the site), a sign-up on the phone and a purchase on the desktop, a refused cookie, an ad blocker. So a slice
+of leads with no match is realistic.
+
+See: [Finding 3](architecture/dataset-findings.md#finding-3) · [ADR-0001](adr/ADR-0001-dataset-ga4-plus-synthetic-leads.md)
+
 <!-- Entries to write (in first person, in English). The title and "Forced by" are drafted; the reasoning is yours.
 
 ### 2026-11-22 — The product question (Q6) is core, with a fallback if repeat purchase is too rare
