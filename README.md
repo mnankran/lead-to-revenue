@@ -42,7 +42,8 @@ CRM leads (synthetic, Python) ─┘      │
                                dashboard
 ```
 
-Planned, not built. Table by table, with the grain of each: [layer-design.md](docs/architecture/layer-design.md).
+Planned, not built. Table by table, with the grain of each: [layer-design.md](docs/architecture/layer-design.md) and the
+[layer diagram](docs/architecture/img/layers.png).
 
 ---
 
@@ -62,7 +63,7 @@ This project is in its first phase. The table is split so that what is planned i
 
 | Area | Status |
 |---|---|
-| Bronze, silver and gold layers | Designed on paper next ([layer-design.md](docs/architecture/layer-design.md)) |
+| Bronze, silver and gold layers | Designed, table by table with the grain of each, in a diagram ([layer-design.md](docs/architecture/layer-design.md)); not built |
 | Backup of the raw GA4 data in Cloud Storage | Designed only, not built: it needs billing, outside the BigQuery Sandbox ([decision log](docs/decision-log.md)) |
 | Channel definition | Open decision: user-level first source vs. session-level source |
 | Synthetic CRM leads (Q4, Q5) | Planned for December 2026, generated in Python |

@@ -1,11 +1,15 @@
 # Layer design (bronze → silver → gold)
 
-**Status:** Draft · **Owner:** Marco · **Phase:** Onda 0
+**Status:** Designed (2026-12-06), not built · **Owner:** Marco · **Phase:** Onda 0
 
 ## Goal
 
-Draw, on paper first, which tables exist in each layer, the **grain** of each table (what one row means)
-and how the layers connect. Take a photo of the drawing and save it in `docs/architecture/img/`.
+Draw which tables exist in each layer, the **grain** of each table (what one row means) and how the layers
+connect.
+
+![Bronze, silver and gold layers](img/layers.png)
+
+Source file: [img/layers.excalidraw](img/layers.excalidraw) (open it at excalidraw.com to edit).
 
 ## Sources
 
