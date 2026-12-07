@@ -99,7 +99,8 @@ Only the rules already in practice. More are added when the layers are designed.
 | Session | One distinct `user_pseudo_id` + `ga_session_id` pair | [Finding 1](architecture/dataset-findings.md#finding-1) |
 | Channel | The user's first source (first touch), grouped into channels. The grouping rule (source / medium → channel) is written after F07–F10 | Decision log, 2026-11-23 |
 | Campaign | | |
-| Lead | | |
+| Lead | Anyone who left a contact (10% off popup, newsletter, sign-up, abandoned cart with an email). Every buyer becomes a contact at checkout | Decision log, 2026-12-06 |
+| User | The unified user: the CRM user when known (all of their pseudo IDs together), the pseudo ID when the person never left a contact | [ADR-0003](adr/ADR-0003-identity-rule.md), decision log 2026-12-06 |
 | Buyer | | |
 | New vs. returning | | |
 | Conversion window | | |
@@ -127,8 +128,8 @@ Only the rules already in practice. More are added when the layers are designed.
 - [ ] Where the analysis funnel starts, given that `view_item_list` is barely tracked ([Finding 2](architecture/dataset-findings.md#finding-2))
 - [ ] Funnel unit: user vs. session. The dataset overview uses users (did the user ever reach the step in 92 days).
       The Q2 funnel also needs a session version (did this visit reach the step). Compare both before choosing the main one.
-- [ ] Lead ↔ GA4 user identity strategy
-- [ ] Order grain vs. order-item grain in gold
+- [x] Lead ↔ GA4 user identity strategy: pseudo ID, then email, then phone; a household becomes one user. Decided 2026-12-06 ([ADR-0003](adr/ADR-0003-identity-rule.md))
+- [x] Order grain vs. order-item grain in gold: both, as two facts. Decided 2026-12-06 (decision log)
 
 ## 12. Reading order for a reviewer
 

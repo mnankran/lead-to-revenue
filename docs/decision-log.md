@@ -80,6 +80,31 @@ carries its date.
 
 See: [layer-design.md](architecture/layer-design.md)
 
+### 2026-12-06 — Gold: orders and order items as two facts, leads by capture, and the unified user
+
+**Forced by:** designing the gold layer (Onda 0), and the open decision on order vs. order-item grain
+(north star §11).
+
+Orders and order items are two facts. Inside one order there are many items, so with two facts I can identify more
+easily everything requested in a single order. A question like "how many orders did this user make?" uses the
+orders fact; the items a user bought need only a join. I rejected keeping only the order-item grain.
+
+The leads fact is one row per capture, so I can identify a user inside each capture. I rejected one row per user.
+
+The user in gold is the unified user, the CRM user. Through the pseudo IDs linked to João, I can see that he signed
+up today but has been browsing the site for longer, so I find his first contact even after the lead was made (at
+checkout or add to cart, for example). Buyers by channel (Q1) use that first contact, and time to purchase (Q3)
+starts at the first contact of the pseudo IDs attributed to João. I rejected counting by pseudo ID, the way GA4
+counts, where João on two devices is two users.
+
+Gold also gets a user journey fact (`fct_user_journey`), an accumulating snapshot: one row per unified user with the
+date of each milestone (first visit, first lead, first purchase), orders and revenue. It is not required: every
+question can be answered from the other facts and `dim_users`. I include it because the lead's journey is the
+central question of the project, and the dashboard reads one table instead of joining several, which matters in
+Looker Studio. I rejected keeping the milestone dates only in `dim_users`.
+
+See: [layer-design.md](architecture/layer-design.md) · [ADR-0003](adr/ADR-0003-identity-rule.md)
+
 <!-- Entries to write (in first person, in English). The title and "Forced by" are drafted; the reasoning is yours.
 
 ### 2026-11-22 — The product question (Q6) is core, with a fallback if repeat purchase is too rare

@@ -47,9 +47,28 @@ Draft: the set is checked again when gold is designed. Every gold table has to c
 
 ## Gold — star schema for the funnel
 
+Sketch level: tables and grain. Columns and the detailed star schema come in January.
+
 | Table | Type (fact / dimension) | Grain (1 row = ...) | Answers which question (Q1–Q5, Extra) |
 |---|---|---|---|
-| | | | |
+| `fct_sessions` | Fact | One session, with a yes/no for each funnel step | Q2; visitors for Q1 |
+| `fct_orders` | Fact | One order | Q1 (buyers), Q3 (days to purchase), Q5 (revenue, average order value) |
+| `fct_order_items` | Fact | One product in one order | Q5 (category, items per order) |
+| `fct_leads` | Fact | One capture | Q4, Q5 (per lead) |
+| `fct_user_journey` | Fact (accumulating snapshot) | One unified user, with the date of each milestone: first visit, first lead, first purchase; plus orders, revenue and first-contact channel | Q3, Q4 (never-buy), Q5 (lead-to-buyer rate, revenue per lead, days from lead to purchase) |
+| `dim_users` | Dimension | One unified user: the CRM user when known, the pseudo ID when the person never left a contact | All |
+| `dim_channel` | Dimension | One channel, shared by GA4 and the CRM (grouping rule still open) | Q1–Q5 |
+| `dim_campaign` | Dimension | One campaign | Q4, Q5 |
+| `dim_product` | Dimension | One product | Q5 |
+| `dim_date` | Dimension | One day (a generated calendar) | All |
+
+The extra question (can we trust these numbers?) is answered by data quality tests, not by a table in the star.
+
+**Unified user.** A user's first contact is the earliest session among all the pseudo IDs linked to them, even
+sessions from before the lead was captured. Buyers by channel (Q1) use that first contact, and time to purchase (Q3)
+starts there.
+
+Every gold table comes from silver tables (`dim_date` is generated), so the silver set holds.
 
 ## The hard part: lead ↔ user identity
 
@@ -69,4 +88,6 @@ of leads with no pseudo ID is realistic. See the [decision log](../decision-log.
 
 - [x] Bronze as a view over the public dataset vs. a copy in my own dataset: neither. Bronze is the GA4 export as stored in BigQuery, read from the source, with a backup copy in Cloud Storage that is designed, not built (decision log, 2026-12-06)
 - [ ] Date window: all 92 days vs. a smaller window (cost)
-- [ ] Channel, lead ↔ user identity and order vs. order-item grain: see [north star §11](../00-north-star.md#11-open-decisions)
+- [x] Lead ↔ user identity: [ADR-0003](../adr/ADR-0003-identity-rule.md)
+- [x] Order vs. order-item grain: both, as two facts (decision log, 2026-12-06)
+- [ ] Channel grouping rule: see [north star §11](../00-north-star.md#11-open-decisions)
