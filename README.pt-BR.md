@@ -41,7 +41,7 @@ cada número aponta para a query que o produziu, e cada decisão fica registrada
 ## O que isto ainda não prova
 
 - As camadas bronze, silver e gold ainda estão no papel.
-- A definição de canal está em aberto.
+- A regra de agrupamento dos canais está em aberto. O canal de cada usuário já está definido: o primeiro.
 - A tabela de leads, o dbt, o dashboard e o CI estão planejados, não construídos.
 
 ## Ordem de leitura

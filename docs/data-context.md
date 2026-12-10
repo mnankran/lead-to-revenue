@@ -88,7 +88,7 @@ They usually come from **UTM parameters** in the link (`?utm_source=…&utm_medi
     it never changes: the values stay the same if the user interacts with later campaigns
     ([GA4 BigQuery Export schema](https://support.google.com/analytics/answer/7029846), section `traffic_source`).
     **Correction (2026-12-10):** in this sample it does change. 15.64% of users carry two or more
-    `traffic_source` values (F23, [5.3 Funnel](#53-funnel)); why is checked in F25.
+    `traffic_source` values (F23, [5.2 Traffic](#52-traffic)); see [Finding 4](architecture/dataset-findings.md#finding-4).
   - `source` / `medium` / `campaign` inside `event_params` = how **this session** arrived. *(To confirm in [5.2 Traffic](#52-traffic).)*
 
 ### Channel
@@ -245,7 +245,7 @@ masked in the sample, so about a third of the users have a first channel that ca
 
 **F23 · Users with more than one channel**
 
-Query: `sql/exploration/facts_03_funnel.sql` (F23 block).
+Query: `sql/exploration/facts_02_traffic.sql` (F23 block).
 
 | | Users |
 |---|---:|
@@ -256,7 +256,7 @@ Query: `sql/exploration/facts_03_funnel.sql` (F23 block).
 
 **F26 · Channels that show up after a user's first one**
 
-Query: `sql/exploration/facts_03_funnel.sql` (F26 block). Each row counts users who have that channel as their 2nd,
+Query: `sql/exploration/facts_02_traffic.sql` (F26 block). Each row counts users who have that channel as their 2nd,
 3rd… channel. A user with three channels counts in two rows, so the total is channels, not users.
 
 | Later channel (source / medium) | Users | % of later channels |
@@ -281,7 +281,7 @@ random: it is not a constant in the later accesses of the same user, and no rela
 
 **F27 · `(data deleted)` channels by week**
 
-Query: `sql/exploration/facts_03_funnel.sql` (F27 block). Each user + channel counted in the week that channel first
+Query: `sql/exploration/facts_02_traffic.sql` (F27 block). Each user + channel counted in the week that channel first
 shows up for the user.
 
 | Week (starting Sunday) | `(data deleted)` channels | All channels | % `(data deleted)` |

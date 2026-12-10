@@ -1,6 +1,6 @@
 # North Star — what this warehouse exists to answer
 
-> **Status:** Draft, grows phase by phase · **Phase:** Onda 0 · **Last updated:** 2026-11-23
+> **Status:** Draft, grows phase by phase · **Phase:** Onda 0 · **Last updated:** 2026-12-10
 >
 > Every table, query and chart in this repository must trace back to a question in this document.
 > A query that answers no question here is out of scope. A question with no requirement in
@@ -73,6 +73,7 @@ Grows as profiling goes on. How each one is handled is decided when we reach it.
 | Users with no `session_start` (1.1%) | [Finding 1](architecture/dataset-findings.md#finding-1) |
 | Funnel steps that don't nest (`view_item_list`) | [Finding 2](architecture/dataset-findings.md#finding-2) |
 | No lead event in GA4 | [Finding 3](architecture/dataset-findings.md#finding-3) |
+| 15.6% of users carry more than one first-touch `traffic_source`, against Google's documentation | [Finding 4](architecture/dataset-findings.md#finding-4) |
 
 ## 6. Non-functional requirements
 
@@ -97,7 +98,7 @@ Only the rules already in practice. More are added when the layers are designed.
 | Term | Definition in this project | Decided in |
 |---|---|---|
 | Session | One distinct `user_pseudo_id` + `ga_session_id` pair | [Finding 1](architecture/dataset-findings.md#finding-1) |
-| Channel | The user's first source (first touch), grouped into channels. The grouping rule (source / medium → channel) is written after F07–F10 | Decision log, 2026-11-23 |
+| Channel | The user's first source (first touch), grouped into channels. When a user carries more than one `traffic_source`, it is the one of their earliest event, `(data deleted)` kept. The grouping rule (source / medium → channel) is written after F07–F10 | Decision log, 2026-11-23 and 2026-12-10; [Finding 4](architecture/dataset-findings.md#finding-4) |
 | Campaign | | |
 | Lead | Anyone who left a contact (10% off popup, newsletter, sign-up, abandoned cart with an email). Every buyer becomes a contact at checkout | Decision log, 2026-12-06 |
 | User | The unified user: the CRM user when known (all of their pseudo IDs together), the pseudo ID when the person never left a contact | [ADR-0003](adr/ADR-0003-identity-rule.md), decision log 2026-12-06 |

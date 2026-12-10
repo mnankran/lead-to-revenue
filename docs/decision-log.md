@@ -119,8 +119,7 @@ I am going ahead with the first-entry values, without discarding `(data deleted)
 channel that is not `(data deleted)`: it could give me a purchase before the first contact, or a purchase with no
 traffic on the site at all, with no first-access channel.
 
-See: [data-context.md, F07](data-context.md#52-traffic) · `sql/exploration/facts_02_traffic.sql` (F07) ·
-`sql/exploration/facts_03_funnel.sql` (F23)
+See: [data-context.md, F07](data-context.md#52-traffic) · `sql/exploration/facts_02_traffic.sql` (F07, F23)
 
 <!-- Entries to write (in first person, in English). The title and "Forced by" are drafted; the reasoning is yours.
 

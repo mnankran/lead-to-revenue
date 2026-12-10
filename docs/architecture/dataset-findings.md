@@ -74,7 +74,7 @@ becomes a known contact, so "leads that become buyers" cannot be measured from G
 <a id="finding-4"></a>
 ## Finding 4 — 15.6% of users carry more than one `traffic_source`, so each user's channel needs a rule
 
-**Measured.** Distinct source / medium values per user over all 92 days (`sql/exploration/facts_03_funnel.sql`,
+**Measured.** Distinct source / medium values per user over all 92 days (`sql/exploration/facts_02_traffic.sql`,
 F23 block, run 2026-12-08):
 
 | | Users |
@@ -93,7 +93,7 @@ Three follow-up queries, same period:
 - **Which channels come after the first one** (F26): 63,234 later channels across the 42,260 users, so many carry
   three or more. 24.42% have `(data deleted)` in the source or the medium, 21.03% have `<Other>`, and **55.09% have
   no masked value**.
-- **How often `(data deleted)` is the first channel** (F07, `facts_02_traffic.sql`): 2,848 users (1.05%) arrive by
+- **How often `(data deleted)` is the first channel** (F07): 2,848 users (1.05%) arrive by
   `(data deleted) / (data deleted)`, against 15,100 who have it as a later channel (F26).
 - **Whether `(data deleted)` concentrates in a period** (F27): its weekly share stays between 3.86% and 6.98%, with
   no jump.

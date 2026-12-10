@@ -65,7 +65,7 @@ This project is in its first phase. The table is split so that what is planned i
 |---|---|
 | Bronze, silver and gold layers | Designed, table by table with the grain of each, in a diagram ([layer-design.md](docs/architecture/layer-design.md)); not built |
 | Backup of the raw GA4 data in Cloud Storage | Designed only, not built: it needs billing, outside the BigQuery Sandbox ([decision log](docs/decision-log.md)) |
-| Channel definition | Open decision: user-level first source vs. session-level source |
+| Channel grouping rule | Open decision: which source / medium pairs go into each channel. Each user already has one channel, the first one ([Finding 4](docs/architecture/dataset-findings.md#finding-4)) |
 | Synthetic CRM leads (Q4, Q5) | Planned for December 2026, generated in Python |
 | dbt models and data tests | Planned from February 2027 |
 | Looker Studio dashboard | Planned |
@@ -148,8 +148,8 @@ data/                       nothing committed; source and terms in data/README.m
 
 Built in phases. A phase closes only when its requirements move from `PLANNED` to `PASSING` in the traceability matrix.
 
-As of 2026-11-23: **1 of 5 `PASSING`, 0 `WAIVED`, 4 `PLANNED`.** The dataset profile for scope and events is done;
-traffic, purchases and products are next, then the layer design.
+As of 2026-12-10: **1 of 5 `PASSING`, 0 `WAIVED`, 4 `PLANNED`.** The dataset profile for scope and events is done, and the
+layers are designed. Traffic is in progress (first channel profiled, Finding 4); the funnel, purchases and products are next.
 
 ## Licence
 
