@@ -84,14 +84,18 @@ Three labels that say where a visit came from:
 
 They usually come from **UTM parameters** in the link (`?utm_source=…&utm_medium=…&utm_campaign=…`).
 - **In the data:** two levels, and they are not the same thing:
-  - `traffic_source.*` = how the **user** arrived the very first time (first touch). Never changes.
+  - `traffic_source.*` = how the **user** arrived the very first time (first touch). By Google's documentation
+    it never changes: the values stay the same if the user interacts with later campaigns
+    ([GA4 BigQuery Export schema](https://support.google.com/analytics/answer/7029846), section `traffic_source`).
+    **Correction (2026-12-10):** in this sample it does change. 15.64% of users carry two or more
+    `traffic_source` values (F23, [5.3 Funnel](#53-funnel)); why is checked in F25.
   - `source` / `medium` / `campaign` inside `event_params` = how **this session** arrived. *(To confirm in [5.2 Traffic](#52-traffic).)*
 
 ### Channel
 A bucket that groups source and medium into something a marketing team talks about:
 Organic Search, Paid Search, Direct, Referral, Email, Social…
 - **In the data:** it doesn't exist as a column. We build it with rules.
-- **Why it matters:** it's the main cut of all the business questions. **Decided:** the channel is the user's first source (first touch). **Still open:** the grouping rule (which source / medium goes into each channel).
+- **Why it matters:** it's the main cut of all the business questions. **Decided:** the channel is the user's first source (first touch): the `traffic_source` whose first event is the earliest, keeping `(data deleted)` (F07, 2026-12-10). **Still open:** the grouping rule (which source / medium goes into each channel).
 
 ### Funnel and funnel step
 The ordered path to a purchase. In this project:
@@ -216,9 +220,89 @@ Query: `sql/exploration/facts_02_traffic.sql`
 
 **F07 · Where users first came from (first touch)**
 
-| medium | source | Users | % of users |
-|---|---|---|---|
-| — | — | — | — |
+One channel per user: the `traffic_source` whose first event is the earliest. 15.64% of users carry more than one
+value (F23), so a rule is needed; see the [decision log](decision-log.md) (2026-12-10).
+
+| First channel (source / medium) | Users | % of users |
+|---|---|---|
+| google / organic | 93,041 | 34.44% |
+| (direct) / (none) | 64,109 | 23.73% |
+| `<Other>` / `<Other>` | 47,100 | 17.43% |
+| `<Other>` / referral | 25,256 | 9.35% |
+| shop.googlemerchandisestore.com / referral | 14,763 | 5.46% |
+| google / cpc | 14,282 | 5.29% |
+| `<Other>` / organic | 8,701 | 3.22% |
+| (data deleted) / (data deleted) | 2,848 | 1.05% |
+| `<Other>` / (data deleted) | 52 | 0.02% |
+| google / `<Other>` | 1 | 0.00% |
+| (data deleted) / referral | 1 | 0.00% |
+| **Total** | **270,154** | **100%** |
+
+**Reading:** organic search and direct bring more than half of the users (58.2%). `(data deleted)` is small: 2,901
+users (1.07%) have it in the source or the medium of their first channel. Not significant, but it stays in the data
+as its own value, so it must be known when reading the funnel. `<Other>` is large: 30.02% of users, a value Google
+masked in the sample, so about a third of the users have a first channel that cannot be named.
+
+**F23 · Users with more than one channel**
+
+Query: `sql/exploration/facts_03_funnel.sql` (F23 block).
+
+| | Users |
+|---|---:|
+| Distinct `user_pseudo_id` | 270,154 |
+| … with one `traffic_source` (source / medium) | 227,894 |
+| … with two or more | **42,260 (15.64%)** |
+| … with none | 0 |
+
+**F26 · Channels that show up after a user's first one**
+
+Query: `sql/exploration/facts_03_funnel.sql` (F26 block). Each row counts users who have that channel as their 2nd,
+3rd… channel. A user with three channels counts in two rows, so the total is channels, not users.
+
+| Later channel (source / medium) | Users | % of later channels |
+|---|---|---|
+| (data deleted) / (data deleted) | 15,100 | 23.88% |
+| (direct) / (none) | 11,842 | 18.73% |
+| shop.googlemerchandisestore.com / referral | 11,302 | 17.87% |
+| google / organic | 10,446 | 16.52% |
+| `<Other>` / referral | 7,624 | 12.06% |
+| `<Other>` / `<Other>` | 3,937 | 6.23% |
+| `<Other>` / organic | 1,394 | 2.20% |
+| google / cpc | 1,245 | 1.97% |
+| `<Other>` / (data deleted) | 341 | 0.54% |
+| (data deleted) / referral | 2 | 0.00% |
+| `<Other>` / cpc | 1 | 0.00% |
+| **Total later channels** | **63,234** | **100%** |
+
+**Reading (F23, F26):** 63,234 later channels across 42,260 users: many users carry three channels or more.
+`(data deleted)` is the most frequent later channel (24.42% with it in the source or the medium), but 55.09% of the
+later channels have no masked value at all, so masking does not explain every extra channel. `(data deleted)` looks
+random: it is not a constant in the later accesses of the same user, and no relation has been found so far.
+
+**F27 · `(data deleted)` channels by week**
+
+Query: `sql/exploration/facts_03_funnel.sql` (F27 block). Each user + channel counted in the week that channel first
+shows up for the user.
+
+| Week (starting Sunday) | `(data deleted)` channels | All channels | % `(data deleted)` |
+|---|---:|---:|---:|
+| 2020-11-01 | 1,690 | 24,196 | 6.98% |
+| 2020-11-08 | 1,442 | 20,739 | 6.95% |
+| 2020-11-15 | 1,611 | 23,228 | 6.94% |
+| 2020-11-22 | 1,604 | 25,028 | 6.41% |
+| 2020-11-29 | 1,715 | 28,346 | 6.05% |
+| 2020-12-06 | 2,003 | 35,225 | 5.69% |
+| 2020-12-13 | 1,543 | 30,950 | 4.99% |
+| 2020-12-20 | 986 | 21,257 | 4.64% |
+| 2020-12-27 | 741 | 19,214 | 3.86% |
+| 2021-01-03 | 1,146 | 27,009 | 4.24% |
+| 2021-01-10 | 1,153 | 25,842 | 4.46% |
+| 2021-01-17 | 1,210 | 25,452 | 4.75% |
+| 2021-01-24 | 1,364 | 24,248 | 5.63% |
+| 2021-01-31 *(one day)* | 136 | 2,654 | 5.12% |
+
+**Reading:** there is no period of higher concentration. The share stays between 3.86% and 6.98% every week, with no
+jump, so `(data deleted)` was not applied from a date on.
 
 **F08 · Is there a session-level source?** — (yes/no, on which events)
 

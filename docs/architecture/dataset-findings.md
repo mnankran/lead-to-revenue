@@ -71,6 +71,56 @@ becomes a known contact, so "leads that become buyers" cannot be measured from G
 
 ---
 
+<a id="finding-4"></a>
+## Finding 4 — 15.6% of users carry more than one `traffic_source`, so each user's channel needs a rule
+
+**Measured.** Distinct source / medium values per user over all 92 days (`sql/exploration/facts_03_funnel.sql`,
+F23 block, run 2026-12-08):
+
+| | Users |
+|---|---:|
+| Distinct `user_pseudo_id` | 270,154 |
+| … with one `traffic_source` | 227,894 |
+| … with two or more | **42,260 (15.64%)** |
+| … with none | 0 |
+
+Google documents the opposite: `traffic_source` is the source that first acquired the user, and its values do not
+change with later campaigns ([GA4 BigQuery Export schema](https://support.google.com/analytics/answer/7029846),
+section `traffic_source`).
+
+Three follow-up queries, same period:
+
+- **Which channels come after the first one** (F26): 63,234 later channels across the 42,260 users, so many carry
+  three or more. 24.42% have `(data deleted)` in the source or the medium, 21.03% have `<Other>`, and **55.09% have
+  no masked value**.
+- **How often `(data deleted)` is the first channel** (F07, `facts_02_traffic.sql`): 2,848 users (1.05%) arrive by
+  `(data deleted) / (data deleted)`, against 15,100 who have it as a later channel (F26).
+- **Whether `(data deleted)` concentrates in a period** (F27): its weekly share stays between 3.86% and 6.98%, with
+  no jump.
+
+**Interpretation.** The documented rule does not hold in this obfuscated sample. Masking explains part of it, not
+all of it:
+
+- 55% of the later channels are real values (direct, organic, referral), so some users carry two real channels.
+- `(data deleted)` is five times more frequent as a later channel than as a first one, but it is not tied to a period
+  (F27) and is not a constant in the later accesses of the same user. No relation has been found so far.
+- One explanation fits all of this: Google masked values at random, event by event. The first channel comes from a
+  single event, so it is rarely masked; a user who comes back has many more events, and one masked event is enough
+  to add a `(data deleted)` channel. Not checked directly.
+
+Not yet known: which channel turns into which (F25, not run).
+
+**What changed.**
+
+- Each user's channel is the `traffic_source` of their earliest event, keeping `(data deleted)`
+  ([decision log, 2026-12-10](../decision-log.md)). With one channel per user, the funnel by channel counts each
+  user once; grouping events by channel would count these users once per channel.
+- The first source in `ga4_users` follows this rule ([layer-design.md](layer-design.md)).
+- [data-context.md](../data-context.md) corrected: `traffic_source` "never changes" now carries a dated correction.
+- The gap between the documentation and the data is a data-quality fact for the extra question (data trust).
+
+---
+
 ## Net effect on the plan
 
 | Original plan | Revised |
@@ -78,3 +128,4 @@ becomes a known contact, so "leads that become buyers" cannot be measured from G
 | Count sessions by `session_start` or by key, either way | By key only (Finding 1) |
 | Funnel from `view_item_list` to `purchase` | Open decision: where the funnel starts (Finding 2) |
 | Leads table planned in the study plan | Confirmed by data: GA4 has no lead step (Finding 3) |
+| `traffic_source` taken as one fixed channel per user, as Google documents | A rule picks one: the channel of the earliest event, `(data deleted)` kept (Finding 4) |

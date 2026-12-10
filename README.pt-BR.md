@@ -20,7 +20,7 @@ cada número aponta para a query que o produziu, e cada decisão fica registrada
 | Compradores | 4.419 usuários, 1,6% do total |
 | Requisitos | 5 da fase atual (exploração), 1 comprovado. Os das próximas fases entram quando cada fase começar |
 
-## Os três achados
+## Os quatro achados
 
 1. **1,1% dos usuários nunca dispararam `session_start`.** São 3.038 usuários com outros eventos, mas sem o evento que marca
    o começo da visita. Por isso as sessões são contadas pela chave usuário + sessão, e não por esse evento.
@@ -28,6 +28,8 @@ cada número aponta para a query que o produziu, e cada decisão fica registrada
    `select_item`. O funil de análise começa na página do produto.
 3. **O GA4 não tem evento de lead.** Nenhum dos 17 eventos é cadastro ou login. A pergunta sobre leads que viram compradores
    precisa de uma tabela de CRM separada, sintética neste projeto.
+4. **15,6% dos usuários têm mais de um canal de primeiro acesso.** A documentação do Google diz que o `traffic_source`
+   não muda, mas 42.260 usuários aparecem com dois ou mais. Por isso o canal de cada usuário é o do primeiro evento.
 
 ## O método
 

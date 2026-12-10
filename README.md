@@ -56,7 +56,7 @@ This project is in its first phase. The table is split so that what is planned i
 | Area | What it demonstrates | Evidence |
 |---|---|---|
 | **Dataset profile** | Period, users, sessions, event names and the funnel by user, each number traced to a query with its bytes processed: 92 days, 270,154 users, 360,129 sessions | [data-context.md](docs/data-context.md) |
-| **Data findings** | Three findings that changed the design, e.g. 1.1% of users never fired `session_start`, so sessions are counted by key | [dataset-findings.md](docs/architecture/dataset-findings.md) |
+| **Data findings** | Four findings that changed the design, e.g. 1.1% of users never fired `session_start`, so sessions are counted by key, and 15.6% of users carry more than one first-touch channel, against Google's documentation | [dataset-findings.md](docs/architecture/dataset-findings.md) |
 | **Spec** | Five business questions plus an extra one on data trust, and the requirements of the current phase (exploration) | [north star](docs/00-north-star.md) · [requirements](specs/REQUIREMENTS.md) |
 
 **Not built.** Named rather than implied:

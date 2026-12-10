@@ -105,6 +105,23 @@ Looker Studio. I rejected keeping the milestone dates only in `dim_users`.
 
 See: [layer-design.md](architecture/layer-design.md) · [ADR-0003](adr/ADR-0003-identity-rule.md)
 
+### 2026-12-10 — Each user's channel is the first channel they arrived by, keeping `(data deleted)`
+
+**Forced by:** F23. Google documents `traffic_source` as fixed per user, but in this sample 42,260 users (15.64%)
+carry two or more values, so one row per user in the funnel needs a rule to pick one channel.
+
+I ran an analysis of the first channel each user arrived by: the `traffic_source` whose first event is the earliest
+(F07). `(data deleted)` is only about 1% of users: 2,848 (1.05%) arrive by `(data deleted) / (data deleted)`, and
+2,901 (1.07%) have it in the source or the medium. It is not a significant value, but it has to be known when the
+funnel is read.
+
+I am going ahead with the first-entry values, without discarding `(data deleted)`. I rejected taking the next
+channel that is not `(data deleted)`: it could give me a purchase before the first contact, or a purchase with no
+traffic on the site at all, with no first-access channel.
+
+See: [data-context.md, F07](data-context.md#52-traffic) · `sql/exploration/facts_02_traffic.sql` (F07) ·
+`sql/exploration/facts_03_funnel.sql` (F23)
+
 <!-- Entries to write (in first person, in English). The title and "Forced by" are drafted; the reasoning is yours.
 
 ### 2026-11-22 — The product question (Q6) is core, with a fallback if repeat purchase is too rare
