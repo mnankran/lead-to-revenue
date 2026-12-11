@@ -73,9 +73,10 @@ person. GA4 alone could not do this.
 
 **Negative** (what I gave up)
 
-- Data fidelity. I generate the leads myself, so I cannot be sure the data is right.
-- The veracity of the conversion rates. They depend on how I link the pseudo IDs, which is my assumption, so I
-  cannot claim they match a real conversion rate.
+- Realistic metrics. The leads are invented, so they will not be right, and that is expected. What I cannot be
+  sure of is whether the metrics will be realistic. I choose the inputs myself: a conversion rate, how many leads
+  that rate requires, and how many pseudo IDs belong to each contact. The conversion rate and the other metrics
+  come out of those choices, so I cannot claim they match a real conversion rate.
 - I cannot prove whether this is a realistic simulation or something I invented that has nothing to do with
   reality.
 

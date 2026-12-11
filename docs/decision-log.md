@@ -121,6 +121,40 @@ traffic on the site at all, with no first-access channel.
 
 See: [data-context.md, F07](data-context.md#52-traffic) · `sql/exploration/facts_02_traffic.sql` (F07, F23)
 
+### 2026-12-10 — Q1 and Q3 count unified users, and visitors who never left a contact are estimated as people
+
+**Forced by:** reviewing the north star. Q1's metric counted users by pseudo ID, the way GA4 counts, while §8 defines
+the user as the unified user ([ADR-0003](adr/ADR-0003-identity-rule.md)).
+
+Q1 asks which channels bring buyers, not just visitors. I cannot answer which channel brought a buyer if I don't
+know whether a pseudo ID belongs to a contact: one person can have two pseudo IDs. So Q1 counts unified users, and
+the channel is the first touch across all of the user's pseudo IDs. Q3 follows the same idea: the first visit is the
+unified user's first visit.
+
+For visitors who never left a contact, I can't unify their pseudo IDs. But from the people I can identify, I can
+estimate how many people the anonymous pseudo IDs represent, using the number of pseudo IDs per identified user.
+
+See: [north star §3 and §7](00-north-star.md#3-the-business-stated-as-decisions)
+
+### 2026-12-11 — The identity rule is first match wins, with a `has_multiple_emails` flag
+
+**Forced by:** the review of [ADR-0003](adr/ADR-0003-identity-rule.md). It said "pseudo ID, then email, then phone"
+and also "in a chain". In a chain the order changes nothing, so the ADR described two different rules.
+
+The rule is a sequence. First I try the pseudo ID: if it matches, that's it, no more checking. If not, I try the
+email, and then the phone. If the phone doesn't match either, it is a new user.
+
+The user is the core: one user in `crm_users` can have several leads in `crm_leads`, and the pseudo ID is linked to
+the user. `crm_users` gets a `has_multiple_emails` flag (true or false). It only marks these cases, so Q4 and Q5 can
+run with and without them; it does not change any join. The synthetic leads will include shared devices on purpose,
+so the flag has cases to catch.
+
+Also changed in the ADR: "household" became "shared device", because a cookie belongs to a browser, not to a house;
+the reversal cost went from high to medium, because the rule lives in a single dbt model; and the revisit trigger is
+now a threshold on `has_multiple_emails`.
+
+See: [ADR-0003](adr/ADR-0003-identity-rule.md) · [layer-design.md](architecture/layer-design.md#the-hard-part-lead--user-identity)
+
 <!-- Entries to write (in first person, in English). The title and "Forced by" are drafted; the reasoning is yours.
 
 ### 2026-11-22 — The product question (Q6) is core, with a fallback if repeat purchase is too rare

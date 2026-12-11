@@ -45,8 +45,8 @@ Draft: the set is checked again when gold is designed. Every gold table has to c
 | `ga4_orders` | One order (`transaction_id`) | Duplicated `transaction_id`s removed; value and date |
 | `ga4_order_items` | One product in one order | The `items` list unnested |
 | `crm_leads` | One capture | Emails lowercased and trimmed; phones as digits with country code; dates typed; empty pseudo ID set to null |
-| `crm_users` | One user (a person, or a household sharing a device) | Captures joined by pseudo ID, then email, then phone ([ADR-0003](../adr/ADR-0003-identity-rule.md)); latest name, email and phone; first capture date and first source |
-| `identity_map` | One pair: CRM user + pseudo ID | Links each person to all of their pseudo IDs, the bridge to the GA4 tables |
+| `crm_users` | One user (a person, or the people who share a device) | Captures matched by pseudo ID, then email, then phone; the first key that matches wins ([ADR-0003](../adr/ADR-0003-identity-rule.md)); latest name, email and phone; first capture date and first source; `has_multiple_emails` flag |
+| `identity_map` | One pair: CRM user + pseudo ID | Links each user to all of their pseudo IDs, the bridge to the GA4 tables. A new pseudo ID that arrives through an email match becomes one more row |
 | `crm_survey_responses` | One lead who answered the survey | Typed; linked to the CRM user |
 
 ## Gold — star schema for the funnel
@@ -78,9 +78,12 @@ Every gold table comes from silver tables (`dim_date` is generated), so the silv
 
 GA4 has `user_pseudo_id` and no email. The CRM has email and phone. How will a lead be linked to a GA4 user?
 
-Rule: captures are checked by pseudo ID first, then email, then phone. If any key matches, they belong to the same
-user, in a chain. Two people on the same computer become one user: a household. `crm_leads` keeps every capture;
-`crm_users` keeps the latest information. Name is not used. See [ADR-0003](../adr/ADR-0003-identity-rule.md).
+Rule: each capture is checked by pseudo ID first, then email, then phone. The first key that matches wins: the
+capture joins that user and the check stops. If no key matches, it is a new user. Two people on the same computer
+become one user (a shared device), and `has_multiple_emails` marks users with two or more emails, so Q4 and Q5 can
+run with and without them. `crm_leads` keeps every capture; `crm_users` keeps the latest information. Name is not
+used. The rule lives in a single dbt model that builds `crm_users` and `identity_map`; every other model reads only
+its output. See [ADR-0003](../adr/ADR-0003-identity-rule.md).
 
 The path from a person to GA4: `crm_users` → `identity_map` → pseudo IDs → `ga4_sessions`.
 

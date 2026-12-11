@@ -40,9 +40,9 @@ Metrics and data needed for each question:
 
 | # | Metric | Data needed |
 |---|---|---|
-| Q1 | Buyer rate by channel: users who purchased ÷ users who arrived through the channel; share of buyers vs. share of visitors per channel (channel = the user's first source; the grouping rule is still open, §11) | GA4 traffic source + purchase events |
+| Q1 | Buyer rate by channel: unified users (§8) who purchased ÷ unified users who arrived through the channel; share of buyers vs. share of visitors per channel. Channel = the first touch across all of the user's pseudo IDs (the grouping rule is still open, §11). Visitors who never left a contact are estimated as people (§7) | GA4 traffic source + purchase events; CRM leads + identity map |
 | Q2 | Step-to-step conversion (sessions): session_start → view_item → add_to_cart → begin_checkout → add_shipping_info → add_payment_info → purchase. Cuts: device, new vs. returning | GA4 events |
-| Q3 | Median and distribution of days from first visit to first purchase | GA4 first_visit + purchase |
+| Q3 | Median and distribution of days from the unified user's first visit (the earliest session across all of their pseudo IDs) to their first purchase | GA4 sessions + purchase events; CRM leads + identity map |
 | Q4 | Leads per campaign; never-buy rate by campaign: leads with no purchase within the data window ÷ all leads of the campaign | Synthetic CRM leads (campaign) + identity map + GA4 purchases |
 | Q5 | Revenue, orders, average order value, items per order, revenue per session. Cut: product category. Lead-to-buyer conversion rate; revenue per lead, by source; days from lead to purchase | GA4 purchase events + `items`; synthetic CRM leads + identity map |
 | Extra | % sessions with unknown source; % purchases missing transaction_id, value, currency or items; duplicated transaction_ids; % leads with no match to a GA4 user | GA4 events + CRM leads |
@@ -87,6 +87,12 @@ Only the rules already in practice. More are added when the layers are designed.
 
 ## 7. Known caveats
 
+- **Q1, visitors who never leave a contact:** they cannot be linked across devices, so counting each pseudo ID as a
+  visitor would overstate the people a channel brings. Their number of people is estimated from the users who can be
+  identified: anonymous pseudo IDs ÷ the average number of pseudo IDs per identified user. The estimate assumes that
+  anonymous visitors use as many devices as identified users. In this project the pseudo IDs per lead come from the
+  synthetic CRM, so the estimate shows the method, not a market finding. The exploration queries in
+  [data-context.md](data-context.md) count pseudo IDs.
 - **Q3, right censoring:** users who first visited in January had less time to buy, so time to purchase is biased
   downwards for late cohorts.
 - **Q4, Q5 and part of the extra question, synthetic data:** the value of these questions is the pipeline (deduplication, identity),
@@ -129,7 +135,7 @@ Only the rules already in practice. More are added when the layers are designed.
 - [ ] Where the analysis funnel starts, given that `view_item_list` is barely tracked ([Finding 2](architecture/dataset-findings.md#finding-2))
 - [ ] Funnel unit: user vs. session. The dataset overview uses users (did the user ever reach the step in 92 days).
       The Q2 funnel also needs a session version (did this visit reach the step). Compare both before choosing the main one.
-- [x] Lead ↔ GA4 user identity strategy: pseudo ID, then email, then phone; a household becomes one user. Decided 2026-12-06 ([ADR-0003](adr/ADR-0003-identity-rule.md))
+- [x] Lead ↔ GA4 user identity strategy: pseudo ID, then email, then phone, the first key that matches wins; a shared device becomes one user. Decided 2026-12-06, revised 2026-12-11 ([ADR-0003](adr/ADR-0003-identity-rule.md))
 - [x] Order grain vs. order-item grain in gold: both, as two facts. Decided 2026-12-06 (decision log)
 
 ## 12. Reading order for a reviewer

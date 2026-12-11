@@ -143,13 +143,13 @@ A person who left their contact (email, phone) in a form. Leads live in the **CR
 | Sessions | Count of distinct `user_pseudo_id` + `ga_session_id` | The volume of visits; denominator of most rates | Q2, Q5 |
 | Step conversion rate | Sessions that reached step N ÷ sessions that reached step N−1 | Shows exactly where people give up | Q2 |
 | Session conversion rate | Sessions with a purchase ÷ all sessions | One number to compare channels | Q2 |
-| Buyer rate | Users who purchased ÷ all users, by channel | Separates channels that bring traffic from channels that bring buyers | Q1 |
+| Buyer rate | Unified users who purchased ÷ unified users who arrived through the channel. Visitors who never left a contact are estimated as people ([north star §7](00-north-star.md#7-known-caveats)). Changed on 2026-12-10, see the [decision log](decision-log.md) | Separates channels that bring traffic from channels that bring buyers | Q1 |
 | Revenue | Sum of `purchase_revenue_in_usd` over distinct transactions | What the channel brings in money | Q5 |
 | Orders | Count of distinct `transaction_id` | Volume of purchases, without duplicates | Q5 |
 | Average order value (AOV) | Revenue ÷ orders | A small channel with a high AOV can be worth more than a big one | Q5 |
 | Revenue per session | Revenue ÷ sessions | Joins volume and value in one number | Q5 |
 | Items per order | Items bought ÷ orders | Shows whether people buy one thing or a basket | Q5 |
-| Time to first purchase | Days between `first_visit` and first purchase. We report the **median** | How long nurturing should last. Median because a few very slow buyers would distort the average | Q3 |
+| Time to first purchase | Days between the unified user's first visit (the earliest session across all of their pseudo IDs) and their first purchase. We report the **median**. Changed on 2026-12-10, see the [decision log](decision-log.md) | How long nurturing should last. Median because a few very slow buyers would distort the average | Q3 |
 | Lead-to-buyer rate | Leads that became buyers ÷ all leads | The central question: channels that bring buyers, not just leads | Q4, Q5 |
 | Never-buy rate | Leads with no purchase within the data window ÷ all leads, by campaign | Shows campaigns that fill the CRM but not the sales. "Never" means "not within the 92 days" | Q4 |
 | Days from lead to purchase | Days between lead creation and first purchase (median) | Same logic as Q3, starting from the lead | Q5 |
@@ -420,7 +420,8 @@ Query: `sql/exploration/facts_06_leads.sql`
 - **No cost data:** no CAC, no ROAS.
 - **92 days only:** time to purchase is biased for users who arrived late.
 - **Obfuscated values:** part of sources, campaigns and products are masked.
-- **Users are not people:** cross-device journeys are split into different users.
+- **Users are not people:** cross-device journeys are split into different users. The CRM joins the pseudo IDs of
+  everyone who left a contact; visitors who never did are estimated as people ([north star §7](00-north-star.md#7-known-caveats)).
 - **Leads are synthetic:** Q4 and Q5 test the pipeline, not a real market.
 - **List views barely tracked:** only 44 users have `view_item_list`, so the funnel can't start at the category page.
 - **Where, not why:** the funnel shows where people give up, not the reason (no shipping or payment data).
