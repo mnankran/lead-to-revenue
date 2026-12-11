@@ -243,6 +243,13 @@ users (1.07%) have it in the source or the medium of their first channel. Not si
 as its own value, so it must be known when reading the funnel. `<Other>` is large: 30.02% of users, a value Google
 masked in the sample, so about a third of the users have a first channel that cannot be named.
 
+**Self-referral** (added 2026-12-11): `shop.googlemerchandisestore.com / referral` is the store itself as the origin
+of its own traffic, for 14,763 users (5.46%). Nobody arrives at the store from the store: the tracking lost the
+person and found them again on one of the store's own pages, a classic tracking configuration error (pages without
+the tag, domains not configured, tracking that starts only after cookie consent). The real first channel of these
+users is lost. The channel is kept as it is, and whether it hides buyers is checked when purchases are profiled
+(see the [decision log](decision-log.md), 2026-12-11).
+
 **F23 · Users with more than one channel**
 
 Query: `sql/exploration/facts_02_traffic.sql` (F23 block).
@@ -438,6 +445,9 @@ When a surprise changes a decision, it also becomes a numbered finding in
   Cause not known yet. Hypotheses: (a) their session started on 2020-10-31, before the sample begins;
   (b) the event was lost in collection or in the obfuscation of the sample. To check: date of their first event
   and which events they have.
+- 2026-12-11 · F07, F26 · The store shows up as the source of its own traffic (`shop.googlemerchandisestore.com / referral`):
+  5.46% of first channels and 17.87% of later channels. Self-referral, a tracking configuration error. Kept as it is;
+  its effect on purchases is checked in 5.4.
 - 2026-11-23 · F22 · Only 44 users have `view_item_list`, but 13,180 have `select_item`. The list step is barely tracked.
 - 2026-11-23 · F22 · `add_shipping_info` (9,714 users) ≈ `begin_checkout` (9,715). They may fire together; check with events per session.
 

@@ -102,8 +102,10 @@ Three follow-up queries, same period:
 all of it:
 
 - 55% of the later channels are real values (direct, organic, referral), so some users carry two real channels.
-- `(data deleted)` is five times more frequent as a later channel than as a first one, but it is not tied to a period
-  (F27) and is not a constant in the later accesses of the same user. No relation has been found so far.
+- `(data deleted)` shows up far more often when the channel changes: in 15,442 later channels (24.42% of 63,234)
+  against 2,901 first channels (1.07% of 270,154). That is about five times more in count and about 23 times more
+  in share, because each percentage has its own base. It is not tied to a period (F27) and is not a constant in the
+  later accesses of the same user. No relation has been found so far.
 - One explanation fits all of this: Google masked values at random, event by event. The first channel comes from a
   single event, so it is rarely masked; a user who comes back has many more events, and one masked event is enough
   to add a `(data deleted)` channel. Not checked directly.

@@ -155,6 +155,21 @@ now a threshold on `has_multiple_emails`.
 
 See: [ADR-0003](adr/ADR-0003-identity-rule.md) · [layer-design.md](architecture/layer-design.md#the-hard-part-lead--user-identity)
 
+### 2026-12-11 — Self-referral and `(data deleted)` stay as they are; their effect on purchases is checked later
+
+**Forced by:** the review of F07. `shop.googlemerchandisestore.com / referral` is the store itself as the origin of
+its own traffic (self-referral), a classic tracking configuration error, in 5.46% of first channels.
+
+I keep the self-referral as it is, to know later if it is a problem to identify the purchases. I also accept
+`(data deleted)` at 1.05% of first channels as it is, and I don't change it either, because the number is not that
+relevant. I could pick up the next source and bring it to the first visit, but it is not right. So I use the data
+as it is, and later I check how it affected the data.
+
+**Check later:** when purchases are profiled (EXP-004), the buyers whose first channel is the self-referral or
+`(data deleted)`.
+
+See: [data-context.md, F07](data-context.md#52-traffic) · [decision log, 2026-12-10](#2026-12-10--each-users-channel-is-the-first-channel-they-arrived-by-keeping-data-deleted)
+
 <!-- Entries to write (in first person, in English). The title and "Forced by" are drafted; the reasoning is yours.
 
 ### 2026-11-22 — The product question (Q6) is core, with a fallback if repeat purchase is too rare
