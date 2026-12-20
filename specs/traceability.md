@@ -15,8 +15,14 @@ evidence not yet produced) · `WAIVED` (not possible with this data; the reason 
 | EXP-003 | `sql/exploration/facts_03_funnel.sql::F11,F12,F22` | exploration | PLANNED |
 | EXP-004 | `sql/exploration/facts_04_purchases.sql::F13-F18` | exploration | PLANNED |
 | EXP-005 | `sql/exploration/facts_05_products.sql::F19-F20` | exploration | PLANNED |
+| QLT-001 | `sql/validations/volume.sql::V01` | validation | PLANNED |
+| QLT-002 | `sql/validations/nulls.sql::V02` | validation | PLANNED |
+| QLT-003 | `sql/validations/uniqueness.sql::V03` | validation | PLANNED |
+| QLT-004 | `sql/validations/accepted_values.sql::V04` | validation | PLANNED |
+| QLT-005 | `sql/validations/consistency.sql::V05` | validation | PLANNED |
 
 ## Notes
 
 - **EXP-003 is partly done:** F22 (users per funnel step) is measured; F11 and F12 are not. It stays `PLANNED` until all three are.
+- **QLT-001 to QLT-005:** the files in `sql/validations/` do not exist yet; each one is created when its check is written.
 - **Rows for later phases** are added when their requirements are written (see "Domains still to be written" in REQUIREMENTS.md).
