@@ -100,6 +100,7 @@ Organic Search, Paid Search, Direct, Referral, Email, Social…
 ### Funnel and funnel step
 The ordered path to a purchase. In this project:
 `session_start → view_item → add_to_cart → begin_checkout → add_shipping_info → add_payment_info → purchase`.
+- **Careful:** `begin_checkout` and `add_shipping_info` count as one step ([Finding 5](architecture/dataset-findings.md#finding-5), 2026-12-22).
 - **Why it matters:** comparing how many sessions reach each step shows where people give up (Q2).
 
 ### Transaction (order)
@@ -368,6 +369,10 @@ viewed a product never added it. The second is at payment: 41% of users who fill
 Steps 1 to 3 don't nest (each has more users than the one before), so the funnel for analysis starts at `view_item`.
 `add_shipping_info` matches `begin_checkout` almost exactly (9,714 vs. 9,715): the two may fire together. To check.
 
+> **Correction, 2026-12-22:** checked in V01d. The two events reach the same number of users on 89 of the 92 days, so `add_shipping_info` does not
+> prove that the user filled in shipping. The 41% loss is between checkout and payment, not after shipping
+> ([Finding 5](architecture/dataset-findings.md#finding-5)).
+
 **Reading (F11, F12):** —
 
 ### 5.4 Purchases
@@ -420,6 +425,114 @@ Query: `sql/exploration/facts_06_leads.sql`
 
 **Reading:** —
 
+### 5.7 Data quality checks (raw GA4 data)
+
+Queries: `sql/validations/`. Requirements: QLT-001 to QLT-005 in [REQUIREMENTS.md](../specs/REQUIREMENTS.md). A result that
+creates a cleaning rule for silver becomes a finding in [dataset-findings.md](architecture/dataset-findings.md); the
+others stay here.
+
+**V01 · Total events per day**
+
+Query: `sql/validations/volume.sql` (V01 block). Run on 2026-12-20, 40.97 MB.
+
+![GA4 events per day, 2020-11-01 to 2021-01-31](img/v01-events-per-day.png)
+
+By month: V01b block of the same file, run on 2026-12-20, 40.97 MB. The Total row comes from V01.
+
+| Month | Days | Events | Events per day (average) | Lowest day | Highest day |
+|---|---:|---:|---:|---|---|
+| November 2020 | 30 | 1,472,712 | 49,090 | 30,137 (Nov 8) | 70,614 (Nov 30) |
+| December 2020 | 31 | 1,612,725 | 52,023 | 21,355 (Dec 25) | 92,199 (Dec 8) |
+| January 2021 | 31 | 1,210,147 | 39,037 | 22,096 (Jan 1) | 64,109 (Jan 20) |
+| **Total** | **92** | **4,295,584** | **46,691** | | |
+
+**Reading (V01):** nothing here looks different from usual. No day is missing. Traffic is high in the season around Black
+Friday, as expected, and drops at the end of the year. Weekends are lower every week. The cause of the peaks on Dec 8 and
+Jan 20 is not known; V01c shows which events moved on those days.
+
+**V01c · Events per day and event name**
+
+Query: `sql/validations/volume.sql` (V01c block). Run on 2026-12-20, 94.33 MB.
+
+The query returned 1,465 rows out of 1,564 possible (92 days × 17 event names); the events add up to the V01 total. A
+missing row means the event did not fire that day. 99 rows are missing, from three events.
+
+![Cart and checkout events per day, 2020-11-01 to 2021-01-31](img/v01c-cart-checkout-per-day.png)
+
+*`add_to_cart` compared with product views*
+
+| Days | `view_item` | `add_to_cart` | Carts per 100 product views | `purchase` |
+|---|---:|---:|---:|---:|
+| No cart event: Nov 2–15 and Nov 21–24 (18 days) | 85,077 | 0 | 0 | 1,071 |
+| Incomplete: Nov 1, Nov 16–20 and Nov 25 (7 days) | 37,567 | 1,744 | 4.6 | 559 |
+| From Nov 26 (67 days) | 263,424 | 56,799 | 21.6 | 4,062 |
+
+The 1,071 purchases on the days with no cart event are 19% of the 5,692 purchases in the period.
+
+The 7 incomplete days are separate because the event did fire, but far less than usual: on Nov 20 there are 15 carts and 118
+purchases. Day by day, they have 0.1 to 11.6 carts per 100 product views; from Nov 26 on, no day is below 13.2.
+
+*`begin_checkout` per `add_shipping_info`, by period*
+
+F22 found almost the same users in both steps (9,715 and 9,714) over the whole period. Counted as events, they differ:
+
+| Period | `begin_checkout` | `add_shipping_info` | Ratio |
+|---|---:|---:|---:|
+| Nov 1–11 | 2,268 | 2,266 | 1.00 |
+| Nov 12–20 | 3,846 | 2,300 | 1.67 (1.24 to 2.00 a day) |
+| Nov 21–28 | 2,236 | 2,234 | 1.00 |
+| Nov 30 – Dec 17 | 13,819 | 6,973 | 1.98 |
+| Dec 18–31 | 5,308 | 1,796 | 2.96 |
+| Jan 1–31 | 11,034 | 3,952 | 2.79 (about 3 until Jan 25, then 2.15 to 2.46) |
+
+On Nov 21 both change on the same day: `add_to_cart` stops and this ratio goes back to 1. The other changes are days apart:
+`add_to_cart` returns on Nov 16 and Nov 25, and the ratio rises on Nov 12 and Nov 29.
+
+*List events*
+
+| Event | Days with events | Events | Note |
+|---|---:|---:|---|
+| `select_item` | 70 | 31,007 | No event before Nov 23 |
+| `view_item_list` | 33 | 71 | Missing on 59 days |
+
+*The two peaks, against the same weekday two weeks before and after*
+
+| Measure | Dec 8 | Base | Change | Jan 20 | Base | Change |
+|---|---:|---:|---:|---:|---:|---:|
+| All events | 92,199 | 63,017 | +46% | 64,109 | 50,094 | +28% |
+| `first_visit` (new visitors) | 5,483 | 3,187 | +72% | 3,455 | 3,741 | −8% |
+| `session_start` | 7,526 | 4,639 | +62% | 4,727 | 4,900 | −4% |
+| `add_to_cart` | 1,775 | 1,175 | +51% | 925 | 632 | +46% |
+| `begin_checkout` | 990 | 617 | +60% | 804 | 423 | +90% |
+| `purchase` | 122 | 113 | +8% | 96 | 40 | +138% |
+
+Base for Dec 8: Nov 24, Dec 1, Dec 15 and Dec 22. Base for Jan 20: Jan 6, Jan 13 and Jan 27 only, because the sample ends on
+Jan 31. The `begin_checkout` numbers are affected by the ratio above.
+
+**Reading (V01c):** —
+
+**V01d · `begin_checkout` and `add_shipping_info` per user, per day**
+
+Query: `sql/validations/volume.sql` (V01d block). Run on 2026-12-22.
+
+| Period | `begin_checkout` per user | `add_shipping_info` per user | Difference in daily users (sum) |
+|---|---:|---:|---:|
+| Nov 1–11 | 1.60 | 1.60 | 1 |
+| Nov 12–20 | 2.85 | 1.70 | 0 |
+| Nov 21–28 | 1.66 | 1.66 | 1 |
+| Nov 29 | 2.02 | 1.65 | 0 |
+| Nov 30 – Dec 17 | 3.89 | 1.96 | 0 |
+| Dec 18 – Jan 25 | 5.80 | 1.97 | −1 |
+| Jan 26–31 | 4.54 | 1.97 | 0 |
+
+Users are counted once per day. The number of users is the same in both events on 89 of the 92 days, and differs by 1 on
+the other 3.
+
+**Reading (V01d):** both events happen for the same users, so they are treated as the same step. The proportion was equal
+from Nov 1 to 11 and again from Nov 21 to 28; outside these dates `begin_checkout` fires more times for the same users. It can
+be a duplicated trigger or another change in the configuration: the data does not show which. Recorded as
+[Finding 5](architecture/dataset-findings.md#finding-5).
+
 ---
 
 ## 6. Limitations: what this data cannot tell us
@@ -455,7 +568,7 @@ When a surprise changes a decision, it also becomes a numbered finding in
 
 ### How to update this document
 
-1. Run the query in `sql/exploration/facts_*.sql` and write the finding, bytes processed and date in its header.
+1. Run the query in `sql/exploration/facts_*.sql` (or `sql/validations/*.sql` for a quality check) and write the finding, bytes processed and date in its header.
 2. Fill the result table here and write one line of **Reading** (what it means, in plain words).
 3. If something surprised you, add it to Surprises. If it changed a decision, add a finding to `architecture/dataset-findings.md`.
 4. If a number changes later, update it and note the date. Don't silently overwrite.

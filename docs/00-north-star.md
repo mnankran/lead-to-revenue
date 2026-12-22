@@ -1,6 +1,6 @@
 # North Star — what this warehouse exists to answer
 
-> **Status:** Draft, grows phase by phase · **Phase:** Onda 0 · **Last updated:** 2026-12-10
+> **Status:** Draft, grows phase by phase · **Phase:** Onda 0 · **Last updated:** 2026-12-22
 >
 > Every table, query and chart in this repository must trace back to a question in this document.
 > A query that answers no question here is out of scope. A question with no requirement in
@@ -41,7 +41,7 @@ Metrics and data needed for each question:
 | # | Metric | Data needed |
 |---|---|---|
 | Q1 | Buyer rate by channel: unified users (§8) who purchased ÷ unified users who arrived through the channel; share of buyers vs. share of visitors per channel. Channel = the first touch across all of the user's pseudo IDs (the grouping rule is still open, §11). Visitors who never left a contact are estimated as people (§7) | GA4 traffic source + purchase events; CRM leads + identity map |
-| Q2 | Step-to-step conversion (sessions): session_start → view_item → add_to_cart → begin_checkout → add_shipping_info → add_payment_info → purchase. Cuts: device, new vs. returning | GA4 events |
+| Q2 | Step-to-step conversion (sessions): session_start → view_item → add_to_cart → begin_checkout → add_shipping_info → add_payment_info → purchase. begin_checkout and add_shipping_info count as one step ([Finding 5](architecture/dataset-findings.md#finding-5)). Cuts: device, new vs. returning | GA4 events |
 | Q3 | Median and distribution of days from the unified user's first visit (the earliest session across all of their pseudo IDs) to their first purchase | GA4 sessions + purchase events; CRM leads + identity map |
 | Q4 | Leads per campaign; never-buy rate by campaign: leads with no purchase within the data window ÷ all leads of the campaign | Synthetic CRM leads (campaign) + identity map + GA4 purchases |
 | Q5 | Revenue, orders, average order value, items per order, revenue per session. Cut: product category. Lead-to-buyer conversion rate; revenue per lead, by source; days from lead to purchase | GA4 purchase events + `items`; synthetic CRM leads + identity map |
@@ -74,6 +74,7 @@ Grows as profiling goes on. How each one is handled is decided when we reach it.
 | Funnel steps that don't nest (`view_item_list`) | [Finding 2](architecture/dataset-findings.md#finding-2) |
 | No lead event in GA4 | [Finding 3](architecture/dataset-findings.md#finding-3) |
 | 15.6% of users carry more than one first-touch `traffic_source`, against Google's documentation | [Finding 4](architecture/dataset-findings.md#finding-4) |
+| `begin_checkout` and `add_shipping_info` reach the same users, and `begin_checkout` fires more times per user on some dates | [Finding 5](architecture/dataset-findings.md#finding-5) |
 
 ## 6. Non-functional requirements
 

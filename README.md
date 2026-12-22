@@ -134,11 +134,13 @@ docs/
   decision-log.md           chronological, including every reversal
   adr/                      architecture decision records
   architecture/             dataset findings, layer design
+  img/                      charts used in the documents
 specs/
   REQUIREMENTS.md           numbered, checkable requirements
   traceability.md           requirement -> evidence, with status
 sql/
   exploration/              profiling queries; each fact ID (F01…) maps to a block here
+  validations/              quality checks on the raw GA4 data; each check ID (V01…) maps to a block here
 data/                       nothing committed; source and terms in data/README.md
 ```
 
@@ -148,9 +150,10 @@ data/                       nothing committed; source and terms in data/README.m
 
 Built in phases. A phase closes only when its requirements move from `PLANNED` to `PASSING` in the traceability matrix.
 
-As of 2026-12-20: **1 of 10 `PASSING`, 0 `WAIVED`, 9 `PLANNED`.** The dataset profile for scope and events is done, and the
+As of 2026-12-22: **1 of 10 `PASSING`, 0 `WAIVED`, 9 `PLANNED`.** The dataset profile for scope and events is done, and the
 layers are designed. Traffic is in progress (first channel profiled, Finding 4); the funnel, purchases and products are next.
-Five quality checks on the raw GA4 data were added as requirements (QLT-001 to QLT-005); none has run yet.
+Five quality checks on the raw GA4 data were added as requirements (QLT-001 to QLT-005); the first one, volume, is in progress and
+already changed the funnel (Finding 5).
 
 ## Licence
 

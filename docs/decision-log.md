@@ -170,6 +170,19 @@ as it is, and later I check how it affected the data.
 
 See: [data-context.md, F07](data-context.md#52-traffic) · [decision log, 2026-12-10](#2026-12-10--each-users-channel-is-the-first-channel-they-arrived-by-keeping-data-deleted)
 
+### 2026-12-22 — `begin_checkout` and `add_shipping_info` count as one step in the funnel
+
+**Forced by:** Finding 5. Both events reach the same number of users on 89 of the 92 days, but `begin_checkout` fires more times per user on some
+dates.
+
+I am treating the two events as the same step, because they happen for the same user.
+
+Some configuration is making `begin_checkout` fire more than once, or something in how it fires is different. The proportion
+was the same from Nov 1 to 11, went up, was the same again from Nov 21 to 28, and then went up again. I would validate this
+with the GTM team, to understand how and why the event started firing more times for the same user.
+
+See: [Finding 5](architecture/dataset-findings.md#finding-5) · [data-context.md, V01d](data-context.md#57-data-quality-checks-raw-ga4-data)
+
 <!-- Entries to write (in first person, in English). The title and "Forced by" are drafted; the reasoning is yours.
 
 ### 2026-11-22 — The product question (Q6) is core, with a fallback if repeat purchase is too rare

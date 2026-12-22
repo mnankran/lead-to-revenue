@@ -123,6 +123,40 @@ Not yet known: which channel turns into which (F25, not run).
 
 ---
 
+<a id="finding-5"></a>
+## Finding 5 — `begin_checkout` and `add_shipping_info` reach the same users, so they count as one step
+
+**Measured.** Both events per user and per day over all 92 days (`sql/validations/volume.sql`, V01d block, run 2026-12-22):
+
+| Period | `begin_checkout` per user | `add_shipping_info` per user |
+|---|---:|---:|
+| Nov 1–11 | 1.60 | 1.60 |
+| Nov 12–20 | 2.85 | 1.70 |
+| Nov 21–28 | 1.66 | 1.66 |
+| Nov 30 – Dec 17 | **3.89** | 1.96 |
+| Dec 18 – Jan 25 | **5.80** | 1.97 |
+| Jan 26–31 | 4.54 | 1.97 |
+
+The number of users is the same in both events on 89 of the 92 days, and differs by 1 on the other 3. Nov 29 is a
+transition day (2.02 and 1.65). The query compares the number of users, not their IDs, one by one.
+
+**Interpretation.** Both events happen for the same users, so the data cannot show who starts checkout and gives up before
+shipping. The event that changed is `begin_checkout`: it fires more times for the same users, and the change starts and
+stops on specific dates. A person can come back to checkout, but that should raise both events, not only one.
+
+Not yet known: why. It can be a duplicated trigger or another difference in how the event fires. In a real company I would
+check it with the team that manages Google Tag Manager: what changed around Nov 12, Nov 21, Nov 29–30, Dec 17–18 and Jan 26.
+On Nov 21 `add_to_cart` also stops (V01c), so one tracking change may have affected both events that day. Not checked.
+
+**What changed.**
+
+- The two events count as one checkout step in the funnel ([north star, Q2](../00-north-star.md)). As two steps, they would
+  always show close to 100% conversion.
+- The funnel cannot count events: `begin_checkout` would be inflated from Nov 30 on. Q2 already counts sessions.
+- [data-context.md](../data-context.md) corrected: `add_shipping_info` does not prove that the user filled in shipping (F22).
+
+---
+
 ## Net effect on the plan
 
 | Original plan | Revised |
@@ -131,3 +165,4 @@ Not yet known: which channel turns into which (F25, not run).
 | Funnel from `view_item_list` to `purchase` | Open decision: where the funnel starts (Finding 2) |
 | Leads table planned in the study plan | Confirmed by data: GA4 has no lead step (Finding 3) |
 | `traffic_source` taken as one fixed channel per user, as Google documents | A rule picks one: the channel of the earliest event, `(data deleted)` kept (Finding 4) |
+| `begin_checkout` and `add_shipping_info` as two funnel steps | One checkout step (Finding 5) |
