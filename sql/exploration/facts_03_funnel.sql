@@ -32,9 +32,11 @@
 -- Question: On which days is a funnel step missing or barely tracked?
 -- Why: study task 005 found almost no add_to_cart in the first week of November;
 --      the month chosen for the funnel must not fall on a tracking gap.
--- Finding:
--- Bytes processed:
--- Run on:
+-- Finding:  Answered by V01c (sql/validations/volume.sql, run 2026-12-20), which counts every event per day.
+--           add_to_cart is missing or incomplete on 25 days, all before Nov 26: see Finding 6 in
+--           docs/architecture/dataset-findings.md. This query was not run.
+-- Bytes processed: not run
+-- Run on:   not run
 -- -----------------------------------------------------------------------------
 SELECT
   PARSE_DATE('%Y%m%d', event_date) AS day,
@@ -54,6 +56,8 @@ ORDER BY day;
 
 -- -----------------------------------------------------------------------------
 -- F22 · Users per funnel step (dataset overview, user level)
--- The query lives in facts_01_scope.sql (F05 block): one scan answers F04, F05 and F22.
+-- Already measured: run on 2026-11-23, 949.09 MB.
+-- Query:  facts_01_scope.sql, F05 block. One scan answers F04, F05 and F22.
+-- Result: docs/data-context.md, section 5.3, table "F22 · Users per funnel step".
 -- Session-level funnel (did this visit reach the step) comes later, with Q2.
 -- -----------------------------------------------------------------------------

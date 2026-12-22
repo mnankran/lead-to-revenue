@@ -24,6 +24,6 @@ evidence not yet produced) · `WAIVED` (not possible with this data; the reason 
 ## Notes
 
 - **EXP-003 is partly done:** F22 (users per funnel step) is measured; F11 and F12 are not. It stays `PLANNED` until all three are.
-- **QLT-001 is partly done:** events per day (V01), per month (V01b) and per day and event name (V01c) are measured. V01c found gaps in `add_to_cart` and a change in how `begin_checkout` counts; the second was checked per user (V01d, Finding 5). It stays `PLANNED` until the `add_to_cart` gaps are read.
+- **QLT-001 is partly done:** events per day (V01), per month (V01b) and per day and event name (V01c) are measured. V01c found gaps in `add_to_cart` and a change in how `begin_checkout` counts; the second was checked per user (V01d, Finding 5). The gaps set the funnel period (Finding 6). It stays `PLANNED` until the remaining changes in event volume are reviewed.
 - **QLT-002 to QLT-005:** their files in `sql/validations/` do not exist yet; each one is created when its check is written.
 - **Rows for later phases** are added when their requirements are written (see "Domains still to be written" in REQUIREMENTS.md).

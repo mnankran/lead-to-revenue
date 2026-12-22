@@ -153,7 +153,7 @@ Built in phases. A phase closes only when its requirements move from `PLANNED` t
 As of 2026-12-22: **1 of 10 `PASSING`, 0 `WAIVED`, 9 `PLANNED`.** The dataset profile for scope and events is done, and the
 layers are designed. Traffic is in progress (first channel profiled, Finding 4); the funnel, purchases and products are next.
 Five quality checks on the raw GA4 data were added as requirements (QLT-001 to QLT-005); the first one, volume, is in progress and
-already changed the funnel (Finding 5).
+already changed the funnel (Findings 5 and 6).
 
 ## Licence
 

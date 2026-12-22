@@ -157,6 +157,33 @@ On Nov 21 `add_to_cart` also stops (V01c), so one tracking change may have affec
 
 ---
 
+<a id="finding-6"></a>
+## Finding 6 — `add_to_cart` is not reliable before Nov 26, so funnel conversion rates start on that day
+
+**Measured.** Events per day and event name over all 92 days (`sql/validations/volume.sql`, V01c block, 94.33 MB, run
+2026-12-20):
+
+| Days | `view_item` | `add_to_cart` | Carts per 100 product views | `begin_checkout` | `purchase` |
+|---|---:|---:|---:|---:|---:|
+| No cart event: Nov 2–15 and Nov 21–24 (18 days) | 85,077 | **0** | 0 | 4,728 | 1,071 |
+| Incomplete: Nov 1, Nov 16–20 and Nov 25 (7 days) | 37,567 | 1,744 | 4.6 | 2,756 | 559 |
+| From Nov 26 (67 days) | 263,424 | 56,799 | 21.6 | 31,273 | 4,062 |
+
+**Interpretation.** People kept starting checkout and buying on days with no cart event at all, so the event was not being
+recorded. On the 7 incomplete days it fired, but no day passes 11.6 carts per 100 product views; from Nov 26 on, no day is
+below 13.2. The cause is not known.
+
+**What changed.**
+
+- Every funnel conversion rate uses only Nov 26, 2020 to Jan 31, 2021: 67 of the 92 days
+  ([decision log, 2026-12-22](../decision-log.md)).
+- The dataset profile and the quality checks keep all 92 days, so the gap stays visible. The filter belongs to the funnel
+  analysis.
+- The step rates in F22 cover all 92 days, so they are not used as conversion rates
+  ([data-context.md](../data-context.md), dated correction).
+
+---
+
 ## Net effect on the plan
 
 | Original plan | Revised |
@@ -166,3 +193,4 @@ On Nov 21 `add_to_cart` also stops (V01c), so one tracking change may have affec
 | Leads table planned in the study plan | Confirmed by data: GA4 has no lead step (Finding 3) |
 | `traffic_source` taken as one fixed channel per user, as Google documents | A rule picks one: the channel of the earliest event, `(data deleted)` kept (Finding 4) |
 | `begin_checkout` and `add_shipping_info` as two funnel steps | One checkout step (Finding 5) |
+| Funnel conversion rates over the 92 days | From Nov 26 only, 67 days (Finding 6) |

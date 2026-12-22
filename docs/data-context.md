@@ -101,6 +101,7 @@ Organic Search, Paid Search, Direct, Referral, Email, Social…
 The ordered path to a purchase. In this project:
 `session_start → view_item → add_to_cart → begin_checkout → add_shipping_info → add_payment_info → purchase`.
 - **Careful:** `begin_checkout` and `add_shipping_info` count as one step ([Finding 5](architecture/dataset-findings.md#finding-5), 2026-12-22).
+- **Period:** funnel conversion rates use only the days from Nov 26 on ([Finding 6](architecture/dataset-findings.md#finding-6), 2026-12-22).
 - **Why it matters:** comparing how many sessions reach each step shows where people give up (Q2).
 
 ### Transaction (order)
@@ -372,6 +373,10 @@ Steps 1 to 3 don't nest (each has more users than the one before), so the funnel
 > **Correction, 2026-12-22:** checked in V01d. The two events reach the same number of users on 89 of the 92 days, so `add_shipping_info` does not
 > prove that the user filled in shipping. The 41% loss is between checkout and payment, not after shipping
 > ([Finding 5](architecture/dataset-findings.md#finding-5)).
+>
+> **Correction, 2026-12-22:** these step rates cover all 92 days, and `add_to_cart` was not reliable before Nov 26. The rate
+> from product page to cart (20.5%) is too low and the rate from cart to checkout (77.4%) is too high, because carts are
+> missing. Neither is used as a conversion rate; the table stays as it is, and the rates are measured from Nov 26 on in the funnel analysis ([Finding 6](architecture/dataset-findings.md#finding-6)).
 
 **Reading (F11, F12):** —
 
@@ -509,7 +514,10 @@ On Nov 21 both change on the same day: `add_to_cart` stops and this ratio goes b
 Base for Dec 8: Nov 24, Dec 1, Dec 15 and Dec 22. Base for Jan 20: Jan 6, Jan 13 and Jan 27 only, because the sample ends on
 Jan 31. The `begin_checkout` numbers are affected by the ratio above.
 
-**Reading (V01c):** —
+**Reading (V01c):** `add_to_cart` failed to be recorded in November: there are purchases on days with no cart event, and
+`begin_checkout` and `add_shipping_info` were still firing. Funnel conversion rates start on Nov 26 ([Finding 6](architecture/dataset-findings.md#finding-6)).
+`view_item_list` and `select_item` were already known not to work well, and this confirms it. The two peaks are recorded with
+no conclusion yet.
 
 **V01d · `begin_checkout` and `add_shipping_info` per user, per day**
 

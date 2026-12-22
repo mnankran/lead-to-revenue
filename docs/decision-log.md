@@ -183,6 +183,18 @@ with the GTM team, to understand how and why the event started firing more times
 
 See: [Finding 5](architecture/dataset-findings.md#finding-5) · [data-context.md, V01d](data-context.md#57-data-quality-checks-raw-ga4-data)
 
+### 2026-12-22 — Funnel conversion rates use only the days from Nov 26 on
+
+**Forced by:** Finding 6. `add_to_cart` has no event on 18 days of November and is incomplete on 7 others.
+
+Whenever I talk about funnel conversion rates, I consider only the period from Nov 26 on, because that is when the
+`add_to_cart` event is being fired.
+
+The data itself keeps all 92 days, to make these problems clear. The filter from Nov 26 on is applied only when I get to the
+funnel analysis.
+
+See: [Finding 6](architecture/dataset-findings.md#finding-6)
+
 <!-- Entries to write (in first person, in English). The title and "Forced by" are drafted; the reasoning is yours.
 
 ### 2026-11-22 — The product question (Q6) is core, with a fallback if repeat purchase is too rare
