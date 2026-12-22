@@ -9,6 +9,8 @@
 -- V01 · Total events per day
 -- Question: Is any day missing, or far from what is usual for that weekday?
 -- Expected: 92 rows, one per calendar day (F02).
+-- What it catches, and why it matters: it shows whether any day has no events and how the events are
+--           distributed over time, so a peak or a drop can be told apart from the normal movement of the season.
 -- Finding:  92 days, 4,295,584 events. No missing day and no day close to zero. Saturdays and Sundays are lower
 --           every week. Volume is high from 2020-11-30 to 2020-12-17 and low from 2020-12-23 to early January.
 --           Read on a line chart as normal: high traffic in the Black Friday season, then the end of the year.
@@ -32,6 +34,8 @@ ORDER BY day;
 -- V01b · Total events per month, with the lowest and the highest day
 -- Question: How does the daily volume from V01 look in each month?
 -- Expected: 3 rows, with 30, 31 and 31 days; the events add up to the V01 total (4,295,584).
+-- What it catches, and why it matters: the lowest and the highest day are a reference for an alert: a day
+--           below the lowest or above the highest may mean a problem.
 -- Finding:  November 1,472,712, December 1,612,725 and January 1,210,147 events. They add up to the V01 total.
 --           30, 31 and 31 days: no month has a missing day.
 --           Full table: docs/data-context.md, section 5.7.
@@ -68,6 +72,8 @@ ORDER BY month;
 -- Question: Does any event disappear, or change its volume, on some days while the others stay normal?
 -- Expected: at most 1,564 rows (92 days × 17 event names, F02 and F06). A missing row means the event
 --           did not fire that day: the query does not return zeros.
+-- What it catches, and why it matters: it shows how each event behaves, and caught add_to_cart not firing on
+--           some days. A funnel by day would break there: checkout with no cart before it gives no valid conversion rate.
 -- Finding:  1,465 rows; the 17 events add up to the V01 total (4,295,584). 99 rows are missing:
 --           add_to_cart has no event on 18 days (Nov 2–15, Nov 21–24) while 1,071 purchases happened;
 --           select_item starts on Nov 23 (22 days missing); view_item_list has 71 events and is missing on 59 days.
@@ -91,11 +97,13 @@ ORDER BY event_name, day;
 -- V01d · begin_checkout and add_shipping_info per user, per day
 -- Question: V01c shows more begin_checkout than add_shipping_info. Are they different users, or more events per user?
 -- Expected: 92 rows; the event totals match V01c (38,757 and 19,722).
+-- What it catches, and why it matters: begin_checkout fires far more than add_shipping_info, but for the same
+--           number of users. Something is happening with begin_checkout, to be analysed with the GTM team.
 -- Finding:  Same number of users in both events on 89 of 92 days, and 1 user apart on the other 3.
 --           begin_checkout goes from 1.60 events per user (Nov 1–11) to 3.89 (from Nov 30) and 5.80 (from Dec 18).
 --           add_shipping_info stays between 1.60 and 1.97. The event that changed is begin_checkout.
 --           Details: docs/data-context.md, section 5.7, and Finding 5 in docs/architecture/dataset-findings.md.
--- Bytes processed: not recorded
+-- Bytes processed: 179.02 MB
 -- Run on:   2026-12-22
 --
 -- Why no _TABLE_SUFFIX filter here: same reason as V01.

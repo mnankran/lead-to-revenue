@@ -195,6 +195,19 @@ funnel analysis.
 
 See: [Finding 6](architecture/dataset-findings.md#finding-6)
 
+### 2026-12-22 — The funnel starts at the visit, measured in two ways
+
+**Forced by:** Finding 2 left open where the funnel starts, and Finding 1 shows that 1.1% of users never fired `session_start`.
+
+`view_item` is not necessarily the first entry. Someone who enters the home page has not seen any item yet, but has already
+started a session and had contact with the site. Any event fired by a pseudo ID already shows that contact, so the funnel does
+not necessarily start at `view_item`.
+
+The question is whether the 1.1% changes the conversion rates. The visit is measured by any event and also by
+`session_start`, and then I check whether there is a difference.
+
+See: [Finding 1](architecture/dataset-findings.md#finding-1) · [Finding 2](architecture/dataset-findings.md#finding-2)
+
 <!-- Entries to write (in first person, in English). The title and "Forced by" are drafted; the reasoning is yours.
 
 ### 2026-11-22 — The product question (Q6) is core, with a fallback if repeat purchase is too rare

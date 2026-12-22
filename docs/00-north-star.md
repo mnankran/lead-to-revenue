@@ -41,7 +41,7 @@ Metrics and data needed for each question:
 | # | Metric | Data needed |
 |---|---|---|
 | Q1 | Buyer rate by channel: unified users (§8) who purchased ÷ unified users who arrived through the channel; share of buyers vs. share of visitors per channel. Channel = the first touch across all of the user's pseudo IDs (the grouping rule is still open, §11). Visitors who never left a contact are estimated as people (§7) | GA4 traffic source + purchase events; CRM leads + identity map |
-| Q2 | Step-to-step conversion (sessions): session_start → view_item → add_to_cart → begin_checkout → add_shipping_info → add_payment_info → purchase. begin_checkout and add_shipping_info count as one step ([Finding 5](architecture/dataset-findings.md#finding-5)). Rates use Nov 26 to Jan 31 only ([Finding 6](architecture/dataset-findings.md#finding-6)). Cuts: device, new vs. returning | GA4 events |
+| Q2 | Step-to-step conversion (sessions): visit → view_item → add_to_cart → begin_checkout → add_shipping_info → add_payment_info → purchase. The visit is measured in two ways, any event and session_start, and the two are compared (§11). begin_checkout and add_shipping_info count as one step ([Finding 5](architecture/dataset-findings.md#finding-5)). Rates use Nov 26 to Jan 31 only ([Finding 6](architecture/dataset-findings.md#finding-6)). Cuts: device, new vs. returning | GA4 events |
 | Q3 | Median and distribution of days from the unified user's first visit (the earliest session across all of their pseudo IDs) to their first purchase | GA4 sessions + purchase events; CRM leads + identity map |
 | Q4 | Leads per campaign; never-buy rate by campaign: leads with no purchase within the data window ÷ all leads of the campaign | Synthetic CRM leads (campaign) + identity map + GA4 purchases |
 | Q5 | Revenue, orders, average order value, items per order, revenue per session. Cut: product category. Lead-to-buyer conversion rate; revenue per lead, by source; days from lead to purchase | GA4 purchase events + `items`; synthetic CRM leads + identity map |
@@ -112,6 +112,7 @@ Only the rules already in practice. More are added when the layers are designed.
 | User | The unified user: the CRM user when known (all of their pseudo IDs together), the pseudo ID when the person never left a contact | [ADR-0003](adr/ADR-0003-identity-rule.md), decision log 2026-12-06 |
 | Buyer | | |
 | New vs. returning | | |
+| Funnel start | The visit. The next step, seeing a product, is `view_item`. How the visit is counted is still open (§11) | [Finding 2](architecture/dataset-findings.md#finding-2), decision log 2026-12-22 |
 | Funnel period | Nov 26, 2020 to Jan 31, 2021, for every funnel conversion rate | [Finding 6](architecture/dataset-findings.md#finding-6), decision log 2026-12-22 |
 | Conversion window | | |
 
@@ -135,7 +136,8 @@ Only the rules already in practice. More are added when the layers are designed.
 
 - [x] Channel: user-level first source (first touch), not session-level source. Decided 2026-11-23 (decision log)
 - [ ] Channel grouping rule: which source / medium pairs go into each channel (after F07–F10)
-- [ ] Where the analysis funnel starts, given that `view_item_list` is barely tracked ([Finding 2](architecture/dataset-findings.md#finding-2))
+- [x] Where the analysis funnel starts, given that `view_item_list` is barely tracked: at the visit, followed by `view_item`. Decided 2026-12-22 (decision log)
+- [ ] How the visit is counted: any event vs. `session_start`. Measure both in the funnel analysis and compare ([Finding 1](architecture/dataset-findings.md#finding-1))
 - [ ] Funnel unit: user vs. session. The dataset overview uses users (did the user ever reach the step in 92 days).
       The Q2 funnel also needs a session version (did this visit reach the step). Compare both before choosing the main one.
 - [x] Lead ↔ GA4 user identity strategy: pseudo ID, then email, then phone, the first key that matches wins; a shared device becomes one user. Decided 2026-12-06, revised 2026-12-11 ([ADR-0003](adr/ADR-0003-identity-rule.md))

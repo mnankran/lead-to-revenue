@@ -18,18 +18,22 @@ cada número aponta para a query que o produziu, e cada decisão fica registrada
 | Usuários | 270.154 (`user_pseudo_id` distintos) |
 | Sessões | 360.129, ou 1,33 por usuário |
 | Compradores | 4.419 usuários, 1,6% do total |
-| Requisitos | 5 da fase atual (exploração), 1 comprovado. Os das próximas fases entram quando cada fase começar |
+| Requisitos | 10 da fase atual (5 de exploração e 5 de qualidade do dado cru), 2 comprovados. Os das próximas fases entram quando cada fase começar |
 
-## Os quatro achados
+## Os seis achados
 
 1. **1,1% dos usuários nunca dispararam `session_start`.** São 3.038 usuários com outros eventos, mas sem o evento que marca
    o começo da visita. Por isso as sessões são contadas pela chave usuário + sessão, e não por esse evento.
 2. **O passo de lista de produtos quase não foi registrado.** Só 44 usuários têm `view_item_list`, contra 13.180 em
-   `select_item`. O funil de análise começa na página do produto.
+   `select_item`. O funil de análise começa na visita, e o passo de produto é o `view_item`.
 3. **O GA4 não tem evento de lead.** Nenhum dos 17 eventos é cadastro ou login. A pergunta sobre leads que viram compradores
    precisa de uma tabela de CRM separada, sintética neste projeto.
 4. **15,6% dos usuários têm mais de um canal de primeiro acesso.** A documentação do Google diz que o `traffic_source`
    não muda, mas 42.260 usuários aparecem com dois ou mais. Por isso o canal de cada usuário é o do primeiro evento.
+5. **`begin_checkout` e `add_shipping_info` atingem os mesmos usuários.** O número de usuários é igual em 89 dos 92 dias, mas o
+   `begin_checkout` dispara mais vezes por pessoa. Os dois contam como um passo só no funil.
+6. **O `add_to_cart` não é confiável antes de 26/11.** Não há nenhum evento em 18 dias, e outros 7 estão incompletos. As taxas de
+   conversão do funil usam só os dias a partir de 26/11.
 
 ## O método
 

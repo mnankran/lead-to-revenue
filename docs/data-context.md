@@ -99,7 +99,8 @@ Organic Search, Paid Search, Direct, Referral, Email, Social…
 
 ### Funnel and funnel step
 The ordered path to a purchase. In this project:
-`session_start → view_item → add_to_cart → begin_checkout → add_shipping_info → add_payment_info → purchase`.
+`visit → view_item → add_to_cart → begin_checkout → add_shipping_info → add_payment_info → purchase`.
+- **Visit:** measured in two ways, any event and `session_start`, to see whether there is a difference (decision log, 2026-12-22).
 - **Careful:** `begin_checkout` and `add_shipping_info` count as one step ([Finding 5](architecture/dataset-findings.md#finding-5), 2026-12-22).
 - **Period:** funnel conversion rates use only the days from Nov 26 on ([Finding 6](architecture/dataset-findings.md#finding-6), 2026-12-22).
 - **Why it matters:** comparing how many sessions reach each step shows where people give up (Q2).
@@ -377,6 +378,9 @@ Steps 1 to 3 don't nest (each has more users than the one before), so the funnel
 > **Correction, 2026-12-22:** these step rates cover all 92 days, and `add_to_cart` was not reliable before Nov 26. The rate
 > from product page to cart (20.5%) is too low and the rate from cart to checkout (77.4%) is too high, because carts are
 > missing. Neither is used as a conversion rate; the table stays as it is, and the rates are measured from Nov 26 on in the funnel analysis ([Finding 6](architecture/dataset-findings.md#finding-6)).
+>
+> **Correction, 2026-12-22:** the funnel for analysis starts at the visit, not at `view_item`. `view_item` is the product step
+> (decision log, 2026-12-22).
 
 **Reading (F11, F12):** —
 
@@ -460,9 +464,10 @@ Jan 20 is not known; V01c shows which events moved on those days.
 Query: `sql/validations/volume.sql` (V01c block). Run on 2026-12-20, 94.33 MB.
 
 The query returned 1,465 rows out of 1,564 possible (92 days × 17 event names); the events add up to the V01 total. A
-missing row means the event did not fire that day. 99 rows are missing, from three events.
+missing row means the event did not fire that day. 99 rows are missing, from three events: `view_item_list` (59),
+`select_item` (22) and `add_to_cart` (18).
 
-![Cart and checkout events per day, 2020-11-01 to 2021-01-31](img/v01c-cart-checkout-per-day.png)
+![Cart, checkout and purchase events per day, 2020-11-01 to 2021-01-31](img/v01c-cart-checkout-purchase-per-day.png)
 
 *`add_to_cart` compared with product views*
 
@@ -493,12 +498,27 @@ F22 found almost the same users in both steps (9,715 and 9,714) over the whole p
 On Nov 21 both change on the same day: `add_to_cart` stops and this ratio goes back to 1. The other changes are days apart:
 `add_to_cart` returns on Nov 16 and Nov 25, and the ratio rises on Nov 12 and Nov 29.
 
-*List events*
+*`purchase` compared with `add_payment_info`*
 
-| Event | Days with events | Events | Note |
-|---|---:|---:|---|
-| `select_item` | 70 | 31,007 | No event before Nov 23 |
-| `view_item_list` | 33 | 71 | Missing on 59 days |
+| Days | `add_payment_info` | `purchase` | Purchases per 100 `add_payment_info` |
+|---|---:|---:|---:|
+| Nov 1–18 | 2,891 | 904 | 31 |
+| **Nov 19–24** | **872** | **618** | **71** |
+| From Nov 25 | 10,136 | 4,170 | 41 |
+
+From Nov 20 to 23 the daily value is between 76 and 86; outside Nov 19–24, no day is above 60. The 618 purchases are 11% of
+the 5,692 in the period. **To validate:** either some purchases were recorded more than once, or some `add_payment_info` events
+were not recorded. The uniqueness check (QLT-003) looks for repeated `transaction_id` on these days.
+
+*Other events with missing days*
+
+Of the 99 missing rows, 18 are from `add_to_cart` (first table above). The other 81 are from the two events below. They do not
+affect the funnel, whose product step is `view_item`.
+
+| Event | Days with events | Missing days | Events | Note |
+|---|---:|---:|---:|---|
+| `select_item` | 70 | 22 | 31,007 | No event before Nov 23 |
+| `view_item_list` | 33 | 59 | 71 | Barely tracked in the whole period |
 
 *The two peaks, against the same weekday two weeks before and after*
 
@@ -521,7 +541,7 @@ no conclusion yet.
 
 **V01d · `begin_checkout` and `add_shipping_info` per user, per day**
 
-Query: `sql/validations/volume.sql` (V01d block). Run on 2026-12-22.
+Query: `sql/validations/volume.sql` (V01d block). Run on 2026-12-22, 179.02 MB.
 
 | Period | `begin_checkout` per user | `add_shipping_info` per user | Difference in daily users (sum) |
 |---|---:|---:|---:|

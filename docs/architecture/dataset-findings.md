@@ -35,6 +35,20 @@ Not yet checked.
 `session_start` event ([north star §8](../00-north-star.md#8-definitions-filled-as-decisions-are-made)).
 The gap itself is a data-quality fact for the extra question (data trust).
 
+> **Update, 2026-12-22:** does this gap change the conversion rates? With the F22 users, over the 92 days, very little:
+>
+> | Rate | Visit = `session_start` (267,116) | Visit = any event (270,154) | Difference |
+> |---|---:|---:|---:|
+> | Visit → `view_item` | 22.93% | 22.67% | 0.26 pp |
+> | Visit → `purchase` | 1.65% | 1.64% | 0.02 pp |
+>
+> The other step rates do not use the visit, so they do not change. This is by user; by session it is not measured yet.
+> The funnel analysis will measure the visit in both ways and compare them
+> ([decision log, 2026-12-22](../decision-log.md)).
+>
+> On the cause, still not tested: Nov 1 has 2,594 `session_start` events in the whole day (V01c), fewer than the 3,038 users
+> with none. Sessions that were already open when the sample begins are unlikely to explain all of them.
+
 ---
 
 <a id="finding-2"></a>
@@ -54,6 +68,10 @@ three steps has more users than the one before, so they do not nest: the list st
 
 **What changed.** Opened a decision: where the analysis funnel starts
 ([north star §11](../00-north-star.md#11-open-decisions)). Not decided yet.
+
+> **Update, 2026-12-22:** decided. The funnel starts at the visit, and the product step is `view_item`
+> ([decision log](../decision-log.md)). V01c (`sql/validations/volume.sql`) also shows that
+> `select_item` has no event before Nov 23, and that `view_item_list` is missing on 59 of the 92 days.
 
 ---
 
@@ -189,7 +207,7 @@ below 13.2. The cause is not known.
 | Original plan | Revised |
 |---|---|
 | Count sessions by `session_start` or by key, either way | By key only (Finding 1) |
-| Funnel from `view_item_list` to `purchase` | Open decision: where the funnel starts (Finding 2) |
+| Funnel from `view_item_list` to `purchase` | Funnel from the visit to `purchase`, with `view_item` as the product step (Finding 2) |
 | Leads table planned in the study plan | Confirmed by data: GA4 has no lead step (Finding 3) |
 | `traffic_source` taken as one fixed channel per user, as Google documents | A rule picks one: the channel of the earliest event, `(data deleted)` kept (Finding 4) |
 | `begin_checkout` and `add_shipping_info` as two funnel steps | One checkout step (Finding 5) |
