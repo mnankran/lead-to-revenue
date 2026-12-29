@@ -18,7 +18,7 @@ cada número aponta para a query que o produziu, e cada decisão fica registrada
 | Usuários | 270.154 (`user_pseudo_id` distintos) |
 | Sessões | 360.129, ou 1,33 por usuário |
 | Compradores | 4.419 usuários, 1,6% do total |
-| Requisitos | 10 da fase atual (5 de exploração e 5 de qualidade do dado cru), 2 comprovados. Os das próximas fases entram quando cada fase começar |
+| Requisitos | 10 da fase atual (5 de exploração e 5 de qualidade do dado cru), 3 comprovados. Os das próximas fases entram quando cada fase começar |
 
 ## Os seis achados
 

@@ -208,6 +208,16 @@ The question is whether the 1.1% changes the conversion rates. The visit is meas
 
 See: [Finding 1](architecture/dataset-findings.md#finding-1) · [Finding 2](architecture/dataset-findings.md#finding-2)
 
+### 2026-12-28 — Masked values are checked with the accepted values, not with the nulls
+
+**Forced by:** V02 returned zero nulls in source and medium, while `<Other>` is in the first channel of 30.02% of the users (F07).
+
+QLT-002 asked for null and masked values together. They are not the same: `<Other>` and `(data deleted)` are text that Google
+put in the place of a value, so they are not empty. They are values outside the list of known channels, which is what QLT-004
+checks. QLT-002 now covers nulls only.
+
+See: [data-context.md, V02](data-context.md#57-data-quality-checks-raw-ga4-data) · [REQUIREMENTS.md](../specs/REQUIREMENTS.md)
+
 <!-- Entries to write (in first person, in English). The title and "Forced by" are drafted; the reasoning is yours.
 
 ### 2026-11-22 — The product question (Q6) is core, with a fallback if repeat purchase is too rare

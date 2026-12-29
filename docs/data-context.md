@@ -348,7 +348,7 @@ Query: `sql/exploration/facts_03_funnel.sql`
 
 | Fact | Question | Result |
 |---|---|---|
-| F12 | Events with no `ga_session_id` | — % |
+| F12 | Events with no `ga_session_id` | 0% (V02, [5.7](#57-data-quality-checks-raw-ga4-data)) |
 
 **F22 · Users per funnel step (whole period)**
 
@@ -382,7 +382,9 @@ Steps 1 to 3 don't nest (each has more users than the one before), so the funnel
 > **Correction, 2026-12-22:** the funnel for analysis starts at the visit, not at `view_item`. `view_item` is the product step
 > (decision log, 2026-12-22).
 
-**Reading (F11, F12):** —
+**Reading (F12):** every event has a `ga_session_id`, so every event belongs to a session.
+
+**Reading (F11):** —
 
 ### 5.4 Purchases
 
@@ -573,6 +575,24 @@ V01 to V01d show what is normal. These two say what is not, and return rows only
 | V01f · No day without events | No rows | A missing day leaves no row in the data, so it is compared with a calendar |
 
 With 22,000 as the limit, V01e returns only Dec 25: the rule fires when it should.
+
+**V02 · Null values in the user, the session and the channel**
+
+Query: `sql/validations/nulls.sql` (V02 block). Run on 2026-12-28, 980.63 MB.
+
+| Field | Null | Expected |
+|---|---:|---:|
+| `user_pseudo_id` | 0 | 0 |
+| `ga_session_id` | 0 | 0 |
+| `traffic_source.source` | 0 | 0 |
+| `traffic_source.medium` | 0 | 0 |
+
+The query read 4,295,584 events, the same total as V01.
+
+**Reading (V02):** by default, GA4 gives every event a `user_pseudo_id` and a `ga_session_id`, and the channel had no nulls in
+F23, so zero was expected. Silver needs no cleaning rule for nulls in these fields. In a real property, events from people who
+refuse cookies may come without these IDs. Zero nulls does not mean every channel is known: `<Other>` and `(data deleted)` are
+text, not NULL, and are checked in QLT-004.
 
 ---
 

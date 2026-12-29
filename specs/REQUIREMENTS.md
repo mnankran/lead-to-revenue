@@ -32,9 +32,9 @@ found here becomes a cleaning rule of the silver layer. Serves the extra questio
 | ID | Pri | Requirement | Acceptance criterion |
 |---|---|---|---|
 | QLT-001 | MUST | Volume: check the events per day | Query in `sql/validations/`; missing days and unusual peaks or drops listed |
-| QLT-002 | MUST | Nulls: check `user_pseudo_id`, `ga_session_id`, source and medium | Query in `sql/validations/`; share of null and masked values per column, next to the expected number |
+| QLT-002 | MUST | Nulls: check `user_pseudo_id`, `ga_session_id`, source and medium | Query in `sql/validations/`; number of null values per column, next to the expected number |
 | QLT-003 | MUST | Uniqueness: check whether `transaction_id` repeats | Query in `sql/validations/`; number of repeated ids recorded |
-| QLT-004 | MUST | Accepted values: check event names and channels against the expected list | Query in `sql/validations/`; every value outside the list recorded |
+| QLT-004 | MUST | Accepted values: check event names and channels against the expected list | Query in `sql/validations/`; every value outside the list recorded, including the masked ones (`<Other>`, `(data deleted)`) |
 | QLT-005 | MUST | Consistency: check purchases before the user's first visit, and events dated outside 2020-11-01 to 2021-01-31 | Query in `sql/validations/`; number of rows that break each rule recorded |
 
 For every check: one sentence says what it catches and why it matters. If the result creates a silver cleaning rule, it

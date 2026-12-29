@@ -71,7 +71,7 @@ This project is in its first phase. The table is split so that what is planned i
 | Looker Studio dashboard | Planned |
 | CI (GitHub Actions) | Planned |
 
-[`specs/traceability.md`](specs/traceability.md) is the authoritative count: **2 of 10 requirements proven.** Requirements for later phases are written when each phase starts.
+[`specs/traceability.md`](specs/traceability.md) is the authoritative count: **3 of 10 requirements proven.** Requirements for later phases are written when each phase starts.
 
 ---
 
@@ -150,10 +150,10 @@ data/                       nothing committed; source and terms in data/README.m
 
 Built in phases. A phase closes only when its requirements move from `PLANNED` to `PASSING` in the traceability matrix.
 
-As of 2026-12-22: **2 of 10 `PASSING`, 0 `WAIVED`, 8 `PLANNED`.** The dataset profile for scope and events is done, and the
+As of 2026-12-28: **3 of 10 `PASSING`, 0 `WAIVED`, 7 `PLANNED`.** The dataset profile for scope and events is done, and the
 layers are designed. Traffic is in progress (first channel profiled, Finding 4); the funnel, purchases and products are next.
-Five quality checks on the raw GA4 data were added as requirements (QLT-001 to QLT-005); the first one, volume, is done and
-changed the funnel (Findings 5 and 6). Nulls are next.
+Five quality checks on the raw GA4 data were added as requirements (QLT-001 to QLT-005). Two are done: volume, which
+changed the funnel (Findings 5 and 6), and nulls, with none found. Uniqueness is next.
 
 ## Licence
 

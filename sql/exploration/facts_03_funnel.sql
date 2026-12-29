@@ -20,11 +20,10 @@
 -- -----------------------------------------------------------------------------
 -- F12 · Missing session id
 -- Question: What share of events has no ga_session_id?
--- Finding:
--- Bytes processed:
--- Run on:
+-- Finding:  Answered by V02 (sql/validations/nulls.sql, run 2026-12-28): 0% of the 4,295,584 events.
+-- Bytes processed: see V02
+-- Run on:   not run here
 -- -----------------------------------------------------------------------------
--- your query here
 
 
 -- -----------------------------------------------------------------------------
