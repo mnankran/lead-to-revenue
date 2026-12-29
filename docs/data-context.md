@@ -561,6 +561,19 @@ from Nov 1 to 11 and again from Nov 21 to 28; outside these dates `begin_checkou
 be a duplicated trigger or another change in the configuration: the data does not show which. Recorded as
 [Finding 5](architecture/dataset-findings.md#finding-5).
 
+**V01e and V01f · Volume rules**
+
+Query: `sql/validations/volume.sql` (V01e and V01f blocks). Run on 2026-12-28, 40.97 MB each.
+
+V01 to V01d show what is normal. These two say what is not, and return rows only when the rule breaks.
+
+| Rule | Result | Why |
+|---|---|---|
+| V01e · No day below 15,000 events | No rows | About 30% below the lowest day (21,355 on Dec 25), so only a strong drop fires it |
+| V01f · No day without events | No rows | A missing day leaves no row in the data, so it is compared with a calendar |
+
+With 22,000 as the limit, V01e returns only Dec 25: the rule fires when it should.
+
 ---
 
 ## 6. Limitations: what this data cannot tell us

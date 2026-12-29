@@ -126,3 +126,67 @@ SELECT
 FROM `bigquery-public-data.ga4_obfuscated_sample_ecommerce.events_*`
 GROUP BY day
 ORDER BY day;
+
+
+-- -----------------------------------------------------------------------------
+-- V01e · Rule: no day below 15,000 events
+-- Question: Did any day fall far below the lowest day already recorded?
+-- Expected: no rows. A row means a day to look at.
+-- What it catches, and why it matters: a warning when a day falls far below the lowest value already recorded, so I
+--           can check whether something is wrong.
+-- Why 15,000: the lowest day in the data has 21,355 events (2020-12-25, V01). 15,000 is about 30% below it, so a day
+--           only a little weaker than Christmas does not fire the warning.
+-- Finding:  No day below 15,000. Test of the rule: with 22,000 as the limit it returns only 2020-12-25, as expected.
+-- Bytes processed: 40.97 MB
+-- Run on:   2026-12-28
+--
+-- Why no _TABLE_SUFFIX filter here: same reason as V01.
+-- A day with no events at all has no row to count, so this rule cannot see it: that is V01f.
+-- -----------------------------------------------------------------------------
+-- One row per day: the limit applies to the daily total, not to each event
+WITH cte_events_per_day AS (
+SELECT
+  PARSE_DATE('%Y%m%d', event_date) AS day,
+  COUNT(*) AS events_per_day
+FROM `bigquery-public-data.ga4_obfuscated_sample_ecommerce.events_*`
+GROUP BY day
+)
+
+SELECT
+  day
+FROM cte_events_per_day
+WHERE events_per_day < 15000;
+
+
+-- -----------------------------------------------------------------------------
+-- V01f · Rule: no day without events
+-- Question: Is there any calendar day in the period with no event at all?
+-- Expected: no rows. A row means a missing day.
+-- What it catches, and why it matters: a day with zero events, which should be an alert.
+-- Finding:  No missing day: the 92 days of the period have events, as in V01.
+-- Bytes processed: 40.97 MB
+-- Run on:   2026-12-28
+--
+-- Why no _TABLE_SUFFIX filter here: same reason as V01.
+-- Why the dates are written by hand: taken from the table, a gap on the first or the last day would go unnoticed.
+-- -----------------------------------------------------------------------------
+-- The calendar comes from outside the data: a day with no events leaves no row to be found in the table
+WITH cte_tab_day AS (
+SELECT day
+FROM UNNEST(GENERATE_DATE_ARRAY('2020-11-01', '2021-01-31')) AS day
+),
+-- One row per day that has events, to compare with the calendar
+cte_count_events_per_day AS (
+SELECT
+  PARSE_DATE('%Y%m%d', event_date) AS day,
+  COUNT(*) AS events_per_day
+FROM `bigquery-public-data.ga4_obfuscated_sample_ecommerce.events_*`
+GROUP BY day
+)
+
+SELECT
+  td.day
+FROM cte_tab_day AS td
+LEFT JOIN cte_count_events_per_day AS ce
+ON td.day = ce.day
+WHERE ce.events_per_day IS NULL;
