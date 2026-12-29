@@ -15,7 +15,7 @@ Every `—` below is a number that will come from a query.
 | [4. Metrics](#4-metrics-what-we-measure-and-why) | Each metric: formula, why we use it, which question it answers |
 | [5. Results](#5-results-what-the-data-looks-like) | The tables behind the numbers: period, traffic, funnel, purchases, products |
 | [6. Limitations](#6-limitations-what-this-data-cannot-tell-us) | What this data cannot tell us |
-| [7. Surprises](#7-surprises) | What contradicted what we expected. Those that changed a decision are in [dataset-findings.md](architecture/dataset-findings.md) |
+| [7. Surprises](#7-surprises) | What contradicted what we expected. Those that change a number in Q1 to Q5 or a silver rule are in [dataset-findings.md](architecture/dataset-findings.md) |
 
 ---
 
@@ -576,8 +576,11 @@ be a duplicated trigger or another change in the configuration: the data does no
 
 ## 7. Surprises
 
-When a surprise changes a decision, it also becomes a numbered finding in
-[architecture/dataset-findings.md](architecture/dataset-findings.md), with what changed.
+Every surprise goes through one question: **does it change a number in Q1 to Q5, or a rule of the silver layer?**
+
+- **Yes:** it becomes a numbered finding in [architecture/dataset-findings.md](architecture/dataset-findings.md), with the
+  number and the rule. Example: `add_to_cart` missing before Nov 26 changes the funnel in Q2 (Finding 6).
+- **No:** it gets one line here, and the work moves on.
 
 <!-- Date + fact + one line. Example:
      2026-11-28 · F14 · 40% of purchases have transaction_id "(not set)". Q5 needs a rule for that. -->
@@ -598,5 +601,5 @@ When a surprise changes a decision, it also becomes a numbered finding in
 
 1. Run the query in `sql/exploration/facts_*.sql` (or `sql/validations/*.sql` for a quality check) and write the finding, bytes processed and date in its header.
 2. Fill the result table here and write one line of **Reading** (what it means, in plain words).
-3. If something surprised you, add it to Surprises. If it changed a decision, add a finding to `architecture/dataset-findings.md`.
+3. If something surprised you, ask the question in [Surprises](#7-surprises): a finding if it changes a number in Q1 to Q5 or a silver rule, one line in Surprises if not.
 4. If a number changes later, update it and note the date. Don't silently overwrite.

@@ -1,7 +1,8 @@
 # Dataset findings
 
 What profiling the GA4 sample showed that **changed a decision**. Numbers that only describe the data live in
-[data-context.md](../data-context.md); a finding is recorded here only when it changed the plan.
+[data-context.md](../data-context.md); a finding is recorded here only when it changes a number in Q1 to Q5 or a rule of the
+silver layer.
 
 Each finding has three parts: **Measured** (exact numbers and the query), **Interpretation** (what it means, including
 what is not yet known) and **What changed** (the requirement, definition or decision it affects).
