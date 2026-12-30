@@ -237,6 +237,31 @@ Jan 25 to 82% from Jan 26 to 31, so something changed on that date. The cause is
 
 ---
 
+<a id="finding-8"></a>
+## Finding 8 — 31.08% of users have a masked first channel, and it stays as it is
+
+**Measured.** First channel of each user (`sql/exploration/facts_02_traffic.sql`, F07 block, run 2026-12-10). The list of
+channels was checked over all events (`sql/validations/accepted_values.sql`, V04b block, 84.9 MB, run 2026-12-29):
+
+| First channel | Users | % of users |
+|---|---:|---:|
+| Source and medium known | 186,195 | 68.92% |
+| Source masked, medium known | 33,958 | 12.57% |
+| Medium masked | 50,001 | 18.51% |
+| **Total** | **270,154** | **100%** |
+
+**Interpretation.** `<Other>` and `(data deleted)` are values Google hid in this public sample, so they cannot be recovered.
+When only the source is masked, the medium still says how the person arrived (a link or a search). When the medium is masked
+too, the channel cannot be identified.
+
+**What changed.**
+
+- **Silver keeps the first channel as it is**, masked values included. Taking the source of the second contact could falsify the
+  data ([decision log, 2026-12-29](../decision-log.md)).
+- The analysis by channel (Q1) shows the channels that cannot be identified, with their share.
+
+---
+
 ## Net effect on the plan
 
 | Original plan | Revised |
@@ -248,3 +273,4 @@ Jan 25 to 82% from Jan 26 to 31, so something changed on that date. The cause is
 | `begin_checkout` and `add_shipping_info` as two funnel steps | One checkout step (Finding 5) |
 | Funnel conversion rates over the 92 days | From Nov 26 only, 67 days (Finding 6) |
 | Orders from `ecommerce.transaction_id` | Id read from `event_params`, one row per id, purchases with no id left out (Finding 7) |
+| Every user has a channel with a name | Masked channels kept as they are, and shown with their share (Finding 8) |

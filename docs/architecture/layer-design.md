@@ -41,7 +41,7 @@ Draft: the set is checked again when gold is designed. Every gold table has to c
 |---|---|---|
 | `ga4_events` | One event | Event parameters unnested into columns; timestamp from microseconds to date and time; session key = `user_pseudo_id` + `ga_session_id` |
 | `ga4_sessions` | One session (`user_pseudo_id` + `ga_session_id`) | Source, device and start time of each session ([Finding 1](dataset-findings.md#finding-1)) |
-| `ga4_users` | One pseudo ID | First visit date and first source (channel = first touch): the `traffic_source` of the user's earliest event, since 15.6% of users carry more than one ([Finding 4](dataset-findings.md#finding-4)) |
+| `ga4_users` | One pseudo ID | First visit date and first source (channel = first touch): the `traffic_source` of the user's earliest event, since 15.6% of users carry more than one ([Finding 4](dataset-findings.md#finding-4)); masked values kept as they are ([Finding 8](dataset-findings.md#finding-8)) |
 | `ga4_orders` | One order (`transaction_id`) | Id read from `event_params` (`string_value` or `int_value`); one row per `transaction_id`; purchases with no id left out; value and date ([Finding 7](dataset-findings.md#finding-7)) |
 | `ga4_order_items` | One product in one order | The `items` list unnested |
 | `crm_leads` | One capture | Emails lowercased and trimmed; phones as digits with country code; dates typed; empty pseudo ID set to null |

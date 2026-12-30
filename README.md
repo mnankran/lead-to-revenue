@@ -56,7 +56,7 @@ This project is in its first phase. The table is split so that what is planned i
 | Area | What it demonstrates | Evidence |
 |---|---|---|
 | **Dataset profile** | Period, users, sessions, event names and the funnel by user, each number traced to a query with its bytes processed: 92 days, 270,154 users, 360,129 sessions | [data-context.md](docs/data-context.md) |
-| **Data findings** | Seven findings that changed the design, e.g. 1.1% of users never fired `session_start`, so sessions are counted by key, and 15.6% of users carry more than one first-touch channel, against Google's documentation | [dataset-findings.md](docs/architecture/dataset-findings.md) |
+| **Data findings** | Eight findings that changed the design, e.g. 1.1% of users never fired `session_start`, so sessions are counted by key, and 15.6% of users carry more than one first-touch channel, against Google's documentation | [dataset-findings.md](docs/architecture/dataset-findings.md) |
 | **Spec** | Five business questions plus an extra one on data trust, and the requirements of the current phase (exploration) | [north star](docs/00-north-star.md) · [requirements](specs/REQUIREMENTS.md) |
 
 **Not built.** Named rather than implied:
@@ -71,7 +71,7 @@ This project is in its first phase. The table is split so that what is planned i
 | Looker Studio dashboard | Planned |
 | CI (GitHub Actions) | Planned |
 
-[`specs/traceability.md`](specs/traceability.md) is the authoritative count: **4 of 10 requirements proven.** Requirements for later phases are written when each phase starts.
+[`specs/traceability.md`](specs/traceability.md) is the authoritative count: **6 of 10 requirements proven.** Requirements for later phases are written when each phase starts.
 
 ---
 
@@ -150,11 +150,12 @@ data/                       nothing committed; source and terms in data/README.m
 
 Built in phases. A phase closes only when its requirements move from `PLANNED` to `PASSING` in the traceability matrix.
 
-As of 2026-12-29: **4 of 10 `PASSING`, 0 `WAIVED`, 6 `PLANNED`.** The dataset profile for scope and events is done, and the
+As of 2026-12-30: **6 of 10 `PASSING`, 0 `WAIVED`, 4 `PLANNED`.** The dataset profile for scope and events is done, and the
 layers are designed. Traffic is in progress (first channel profiled, Finding 4); the funnel, purchases and products are next.
-Five quality checks on the raw GA4 data were added as requirements (QLT-001 to QLT-005). Three are done: volume,
-which changed the funnel (Findings 5 and 6); nulls, with none found; and uniqueness, which set the rules for orders
-(Finding 7). Accepted values are next.
+Five quality checks on the raw GA4 data were added as requirements (QLT-001 to QLT-005). All five are done: volume,
+which changed the funnel (Findings 5 and 6); nulls, with none found; uniqueness, which set the rules for orders
+(Finding 7); accepted values, with nothing outside the lists and the masked channels measured (Finding 8); and
+consistency, with no purchase before the first contact.
 
 ## Licence
 

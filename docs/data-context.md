@@ -630,6 +630,43 @@ more than once. They can be cleaned by keeping one row per `transaction_id`. Thi
 Nov 19–24. `(not set)` does not mean the id is missing: 433 purchases with `(not set)` have their id in `int_value`. The rules
 for silver are in [Finding 7](architecture/dataset-findings.md#finding-7).
 
+**V04 and V04b · Accepted values**
+
+Query: `sql/validations/accepted_values.sql`. Run on 2026-12-29: V04 53.36 MB, V04b 84.9 MB.
+
+| Rule | Result | Alarm test |
+|---|---|---|
+| V04 · No event name outside the 17 in F06 | No rows | Without `purchase` in the list, only `purchase` shows up (5,692 events) |
+| V04b · No channel outside the 12 in F07 and F26 | No rows | Without `google / cpc` in the list, only `google / cpc` shows up (176,963 events) |
+
+*Masked values in the user's first channel (from F07)*
+
+| First channel | Users | % of users |
+|---|---:|---:|
+| Source and medium known | 186,195 | 68.92% |
+| Source masked, medium known (`<Other> / referral`, `<Other> / organic`, `(data deleted) / referral`) | 33,958 | 12.57% |
+| Medium masked | 50,001 | 18.51% |
+| **Total** | **270,154** | **100%** |
+
+**Reading (V04):** these are the events and the sources that usually happen, and the checks give an alert if something different
+happens. The masked values are in the list because they are known. 31.08% of users have one in their first channel, but for
+12.57% the medium still says how they arrived. Silver keeps the masked values as they are
+([Finding 8](architecture/dataset-findings.md#finding-8)).
+
+**V05 and V05b · Consistency**
+
+Query: `sql/validations/consistency.sql`. Run on 2026-12-30: V05 179.02 MB, V05b 40.97 MB.
+
+| Rule | Result | How it was checked |
+|---|---|---|
+| V05 · No purchase on a day before the user's first other event | No rows | Without the filter, 4,419 rows, the buyers in F05. With `<=`, 2,563 buyers on the same day |
+| V05b · No event dated outside 2020-11-01 to 2021-01-31 | No rows | V01 shows the same 92 days |
+
+**Reading (V05):** no purchase happens before the first contact we have of the person. That contact may not be the real first
+one, because the person may have visited the site before Nov 1. But every purchase has another event on the same day or before,
+so part of the path to it can be seen. For 2,563 of the 4,419 buyers (58.0%) both are on the same day, so by pseudo ID the
+median of days to purchase (Q3) is 0.
+
 ---
 
 ## 6. Limitations: what this data cannot tell us

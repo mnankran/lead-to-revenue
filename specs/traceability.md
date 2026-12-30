@@ -18,8 +18,8 @@ evidence not yet produced) · `WAIVED` (not possible with this data; the reason 
 | QLT-001 | `sql/validations/volume.sql::V01, V01b, V01c, V01d, V01e, V01f` | validation | PASSING |
 | QLT-002 | `sql/validations/nulls.sql::V02` | validation | PASSING |
 | QLT-003 | `sql/validations/uniqueness.sql::V03, V03b, V03c, V03d` | validation | PASSING |
-| QLT-004 | `sql/validations/accepted_values.sql::V04` | validation | PLANNED |
-| QLT-005 | `sql/validations/consistency.sql::V05` | validation | PLANNED |
+| QLT-004 | `sql/validations/accepted_values.sql::V04, V04b` | validation | PASSING |
+| QLT-005 | `sql/validations/consistency.sql::V05, V05b` | validation | PASSING |
 
 ## Notes
 
@@ -28,5 +28,6 @@ evidence not yet produced) · `WAIVED` (not possible with this data; the reason 
 - **QLT-002:** zero nulls in the four fields (V02). The masked values moved to QLT-004 on 2026-12-28 ([decision log](../docs/decision-log.md)).
 - **EXP-004 is partly done:** F13, F14 and F15 are answered by V03 to V03c; F16 to F18 are not. It stays `PLANNED` until all six are.
 - **QLT-003:** 318 repeated ids, 324 records too many, and 450 purchases with no id (V03 to V03d). `PASSING` means the check was made and its result recorded, not that the raw data has no duplicates: the cleaning rules are in [Finding 7](../docs/architecture/dataset-findings.md#finding-7).
-- **QLT-004 and QLT-005:** their files in `sql/validations/` do not exist yet; each one is created when its check is written.
+- **QLT-004:** no event name outside the 17 (V04) and no channel outside the 12 (V04b). The masked channels are in the list, and their share is recorded: 31.08% of users in the first channel ([Finding 8](../docs/architecture/dataset-findings.md#finding-8)).
+- **QLT-005:** no purchase on a day before the user's first other event (V05) and no event outside the period (V05b). The comparison is by day, not by time.
 - **Rows for later phases** are added when their requirements are written (see "Domains still to be written" in REQUIREMENTS.md).

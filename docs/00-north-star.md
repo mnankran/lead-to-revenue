@@ -77,6 +77,7 @@ Grows as profiling goes on. How each one is handled is decided when we reach it.
 | `begin_checkout` and `add_shipping_info` reach the same users, and `begin_checkout` fires more times per user on some dates | [Finding 5](architecture/dataset-findings.md#finding-5) |
 | `add_to_cart` is missing on 18 days and incomplete on 7, all before Nov 26 | [Finding 6](architecture/dataset-findings.md#finding-6) |
 | 5.7% of purchases are copies of the same order and 7.9% have no order id and no value | [Finding 7](architecture/dataset-findings.md#finding-7) |
+| 31.08% of users have a masked value in their first channel | [Finding 8](architecture/dataset-findings.md#finding-8) |
 
 ## 6. Non-functional requirements
 
@@ -107,7 +108,7 @@ Only the rules already in practice. More are added when the layers are designed.
 | Term | Definition in this project | Decided in |
 |---|---|---|
 | Session | One distinct `user_pseudo_id` + `ga_session_id` pair | [Finding 1](architecture/dataset-findings.md#finding-1) |
-| Channel | The user's first source (first touch), grouped into channels. When a user carries more than one `traffic_source`, it is the one of their earliest event, `(data deleted)` kept. The grouping rule (source / medium → channel) is written after F07–F10 | Decision log, 2026-11-23 and 2026-12-10; [Finding 4](architecture/dataset-findings.md#finding-4) |
+| Channel | The user's first source (first touch), grouped into channels. When a user carries more than one `traffic_source`, it is the one of their earliest event, with masked values (`<Other>`, `(data deleted)`) kept. The grouping rule (source / medium → channel) is written after F07–F10 | Decision log, 2026-11-23, 2026-12-10 and 2026-12-29; [Finding 4](architecture/dataset-findings.md#finding-4) |
 | Campaign | | |
 | Lead | Anyone who left a contact (10% off popup, newsletter, sign-up, abandoned cart with an email). Every buyer becomes a contact at checkout | Decision log, 2026-12-06 |
 | User | The unified user: the CRM user when known (all of their pseudo IDs together), the pseudo ID when the person never left a contact | [ADR-0003](adr/ADR-0003-identity-rule.md), decision log 2026-12-06 |

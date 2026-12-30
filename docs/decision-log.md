@@ -242,6 +242,16 @@ the team confirms they are real purchases, I will review the decision.
 
 See: [Finding 7](architecture/dataset-findings.md#finding-7) · [data-context.md, V03](data-context.md#57-data-quality-checks-raw-ga4-data)
 
+### 2026-12-29 — Masked channels stay as they are in silver
+
+**Forced by:** V04b. 31.08% of users have a masked value, `<Other>` or `(data deleted)`, in their first channel.
+
+I am keeping the first source as it is. Even with this problem, it is something we have to deal with. The alternative would be
+to take the source of the second contact, and that could falsify the data. So I am going on with the data in the format it has
+today.
+
+See: [Finding 8](architecture/dataset-findings.md#finding-8) · [data-context.md, V04](data-context.md#57-data-quality-checks-raw-ga4-data)
+
 <!-- Entries to write (in first person, in English). The title and "Forced by" are drafted; the reasoning is yours.
 
 ### 2026-11-22 — The product question (Q6) is core, with a fallback if repeat purchase is too rare
