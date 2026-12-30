@@ -107,8 +107,10 @@ The ordered path to a purchase. In this project:
 
 ### Transaction (order)
 One completed purchase.
-- **In the data:** a `purchase` event with an `ecommerce.transaction_id`.
-- **Careful:** the same transaction can be recorded twice, and some ids are `(not set)` (see [5.4 Purchases](#54-purchases)).
+- **In the data:** a `purchase` event with a `transaction_id` in `event_params`. Corrected on 2026-12-29: this line pointed to
+  `ecommerce.transaction_id`, which has no id from Nov 1 to 10 and only part of them on Nov 11 and 12.
+- **Careful:** the same transaction can be recorded more than once, and 450 purchases have no id
+  ([Finding 7](architecture/dataset-findings.md#finding-7)).
 
 ### Item (product)
 A product inside an event. One order can have several items.
@@ -148,7 +150,7 @@ A person who left their contact (email, phone) in a form. Leads live in the **CR
 | Session conversion rate | Sessions with a purchase ÷ all sessions | One number to compare channels | Q2 |
 | Buyer rate | Unified users who purchased ÷ unified users who arrived through the channel. Visitors who never left a contact are estimated as people ([north star §7](00-north-star.md#7-known-caveats)). Changed on 2026-12-10, see the [decision log](decision-log.md) | Separates channels that bring traffic from channels that bring buyers | Q1 |
 | Revenue | Sum of `purchase_revenue_in_usd` over distinct transactions | What the channel brings in money | Q5 |
-| Orders | Count of distinct `transaction_id` | Volume of purchases, without duplicates | Q5 |
+| Orders | Count of distinct `transaction_id`. Purchases with no id are left out and reported in the incomplete purchase share ([decision log](decision-log.md), 2026-12-29) | Volume of purchases, without duplicates | Q5 |
 | Average order value (AOV) | Revenue ÷ orders | A small channel with a high AOV can be worth more than a big one | Q5 |
 | Revenue per session | Revenue ÷ sessions | Joins volume and value in one number | Q5 |
 | Items per order | Items bought ÷ orders | Shows whether people buy one thing or a basket | Q5 |
@@ -392,9 +394,9 @@ Query: `sql/exploration/facts_04_purchases.sql`
 
 | Fact | Question | Result |
 |---|---|---|
-| F13 | `purchase` events | — |
-| F14 | Distinct transactions / `(not set)` | — / — |
-| F15 | Duplicated transaction ids | — |
+| F13 | `purchase` events | 5,692 (V03b, [5.7](#57-data-quality-checks-raw-ga4-data)) |
+| F14 | Distinct transactions / purchases with no id | 4,918 / 450 (V03b, V03c) |
+| F15 | Duplicated transaction ids | 318, with 324 records too many (V03) |
 | F16 | Revenue and currency | — USD |
 | F17 | Buyers | — |
 | F18 | Buyers with 2+ orders | — (— % of buyers) |
@@ -512,6 +514,9 @@ From Nov 20 to 23 the daily value is between 76 and 86; outside Nov 19–24, no 
 the 5,692 in the period. **To validate:** either some purchases were recorded more than once, or some `add_payment_info` events
 were not recorded. The uniqueness check (QLT-003) looks for repeated `transaction_id` on these days.
 
+> **Answered on 2026-12-29 (V03):** the purchases were recorded more than once. 261 of the 618 are copies of an order already
+> recorded and 26 have no id. The 331 distinct orders are 38 per 100 `add_payment_info`, in line with the other days.
+
 *Other events with missing days*
 
 Of the 99 missing rows, 18 are from `add_to_cart` (first table above). The other 81 are from the two events below. They do not
@@ -594,6 +599,37 @@ F23, so zero was expected. Silver needs no cleaning rule for nulls in these fiel
 refuse cookies may come without these IDs. Zero nulls does not mean every channel is known: `<Other>` and `(data deleted)` are
 text, not NULL, and are checked in QLT-004.
 
+**V03 to V03d · Repeated and missing order ids**
+
+Query: `sql/validations/uniqueness.sql`. Run on 2026-12-29: V03 1.49 GB, V03b 1.41 GB, V03d 1.37 GB (V03c not noted).
+
+| Days | Purchases | Copies | No id | Orders with an id |
+|---|---:|---:|---:|---:|
+| Nov 1–17 | 836 | 5 | 2 | 829 |
+| **Nov 18–25** | 794 | **278** | 32 | 484 |
+| Nov 26 – Jan 25 | 3,780 | 41 | 184 | 3,555 |
+| **Jan 26–31** | 282 | 0 | **232** | 50 |
+| **Total** | **5,692** | **324 (5.7%)** | **450 (7.9%)** | **4,918** |
+
+| Check | Result |
+|---|---|
+| V03 · Are the repeated ids copies? | Yes: all 318 have one user, one day and one value |
+| V03c · Is the missing id in another field? | No: the 450 have no id in any field |
+| V03d · Do the purchases with no id have revenue? | No: none of the 450 does, and all of the 5,242 with an id do |
+
+*Where the id is*
+
+| Days | `int_value` | `string_value` | `ecommerce.transaction_id` |
+|---|---|---|---|
+| Nov 1–10 | Yes | No | No: `(not set)` or NULL |
+| Nov 11–12 | Part | Part | Only the ids in `string_value` |
+| From Nov 13 | No | Yes | Yes |
+
+**Reading (V03):** the duplicates exist, but they have the same pseudo ID, the same date and the same value: one order recorded
+more than once. They can be cleaned by keeping one row per `transaction_id`. This also explains the high purchases of
+Nov 19–24. `(not set)` does not mean the id is missing: 433 purchases with `(not set)` have their id in `int_value`. The rules
+for silver are in [Finding 7](architecture/dataset-findings.md#finding-7).
+
 ---
 
 ## 6. Limitations: what this data cannot tell us
@@ -605,6 +641,8 @@ text, not NULL, and are checked in QLT-004.
   everyone who left a contact; visitors who never did are estimated as people ([north star §7](00-north-star.md#7-known-caveats)).
 - **Leads are synthetic:** Q4 and Q5 test the pipeline, not a real market.
 - **List views barely tracked:** only 44 users have `view_item_list`, so the funnel can't start at the category page.
+- **Orders and revenue may be low from Jan 26 to 31:** 232 of the 282 purchases have no id and no value, and are left out
+  ([Finding 7](architecture/dataset-findings.md#finding-7)).
 - **Where, not why:** the funnel shows where people give up, not the reason (no shipping or payment data).
 
 ## 7. Surprises
@@ -622,6 +660,7 @@ Every surprise goes through one question: **does it change a number in Q1 to Q5,
   Cause not known yet. Hypotheses: (a) their session started on 2020-10-31, before the sample begins;
   (b) the event was lost in collection or in the obfuscation of the sample. To check: date of their first event
   and which events they have.
+- 2026-12-29 · V03d · Revenue adds up to 362,203.66 in `event_params` and 362,165 in `ecommerce.purchase_revenue`: a 0.01% difference.
 - 2026-12-11 · F07, F26 · The store shows up as the source of its own traffic (`shop.googlemerchandisestore.com / referral`):
   5.46% of first channels and 17.87% of later channels. Self-referral, a tracking configuration error. Kept as it is;
   its effect on purchases is checked in 5.4.

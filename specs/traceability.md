@@ -17,14 +17,16 @@ evidence not yet produced) · `WAIVED` (not possible with this data; the reason 
 | EXP-005 | `sql/exploration/facts_05_products.sql::F19-F20` | exploration | PLANNED |
 | QLT-001 | `sql/validations/volume.sql::V01, V01b, V01c, V01d, V01e, V01f` | validation | PASSING |
 | QLT-002 | `sql/validations/nulls.sql::V02` | validation | PASSING |
-| QLT-003 | `sql/validations/uniqueness.sql::V03` | validation | PLANNED |
+| QLT-003 | `sql/validations/uniqueness.sql::V03, V03b, V03c, V03d` | validation | PASSING |
 | QLT-004 | `sql/validations/accepted_values.sql::V04` | validation | PLANNED |
 | QLT-005 | `sql/validations/consistency.sql::V05` | validation | PLANNED |
 
 ## Notes
 
 - **EXP-003 is partly done:** F22 (users per funnel step) is measured and F12 is answered by V02 (0%); F11 is not. It stays `PLANNED` until all three are.
-- **QLT-001:** no day is missing (V01, V01b). Two rules added on 2026-12-28 return no rows: no day below 15,000 events (V01e) and no day without events (V01f). The peaks of Dec 8 and Jan 20, the days with no `add_to_cart` and the high purchases of Nov 19–24 are listed in [data-context.md §5.7](../docs/data-context.md#57-data-quality-checks-raw-ga4-data). `PASSING` means the check was made and its results listed, not that the data has no problem: the cause of these changes is not known. They led to Findings 5 and 6.
+- **QLT-001:** no day is missing (V01, V01b). Two rules added on 2026-12-28 return no rows: no day below 15,000 events (V01e) and no day without events (V01f). The peaks of Dec 8 and Jan 20, the days with no `add_to_cart` and the high purchases of Nov 19–24 are listed in [data-context.md §5.7](../docs/data-context.md#57-data-quality-checks-raw-ga4-data). `PASSING` means the check was made and its results listed, not that the data has no problem: the high purchases are copies of the same orders (V03); the cause of the other changes is not known. They led to Findings 5 and 6.
 - **QLT-002:** zero nulls in the four fields (V02). The masked values moved to QLT-004 on 2026-12-28 ([decision log](../docs/decision-log.md)).
-- **QLT-003 to QLT-005:** their files in `sql/validations/` do not exist yet; each one is created when its check is written. QLT-003 also checks the purchases of Nov 19–24, which are high compared with `add_payment_info` (V01c).
+- **EXP-004 is partly done:** F13, F14 and F15 are answered by V03 to V03c; F16 to F18 are not. It stays `PLANNED` until all six are.
+- **QLT-003:** 318 repeated ids, 324 records too many, and 450 purchases with no id (V03 to V03d). `PASSING` means the check was made and its result recorded, not that the raw data has no duplicates: the cleaning rules are in [Finding 7](../docs/architecture/dataset-findings.md#finding-7).
+- **QLT-004 and QLT-005:** their files in `sql/validations/` do not exist yet; each one is created when its check is written.
 - **Rows for later phases** are added when their requirements are written (see "Domains still to be written" in REQUIREMENTS.md).

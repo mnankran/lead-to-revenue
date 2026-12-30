@@ -76,6 +76,7 @@ Grows as profiling goes on. How each one is handled is decided when we reach it.
 | 15.6% of users carry more than one first-touch `traffic_source`, against Google's documentation | [Finding 4](architecture/dataset-findings.md#finding-4) |
 | `begin_checkout` and `add_shipping_info` reach the same users, and `begin_checkout` fires more times per user on some dates | [Finding 5](architecture/dataset-findings.md#finding-5) |
 | `add_to_cart` is missing on 18 days and incomplete on 7, all before Nov 26 | [Finding 6](architecture/dataset-findings.md#finding-6) |
+| 5.7% of purchases are copies of the same order and 7.9% have no order id and no value | [Finding 7](architecture/dataset-findings.md#finding-7) |
 
 ## 6. Non-functional requirements
 
@@ -110,6 +111,7 @@ Only the rules already in practice. More are added when the layers are designed.
 | Campaign | | |
 | Lead | Anyone who left a contact (10% off popup, newsletter, sign-up, abandoned cart with an email). Every buyer becomes a contact at checkout | Decision log, 2026-12-06 |
 | User | The unified user: the CRM user when known (all of their pseudo IDs together), the pseudo ID when the person never left a contact | [ADR-0003](adr/ADR-0003-identity-rule.md), decision log 2026-12-06 |
+| Order | One distinct `transaction_id`. Purchases with no id are left out, and their share is reported | [Finding 7](architecture/dataset-findings.md#finding-7), decision log 2026-12-29 |
 | Buyer | | |
 | New vs. returning | | |
 | Funnel start | The visit. The next step, seeing a product, is `view_item`. How the visit is counted is still open (§11) | [Finding 2](architecture/dataset-findings.md#finding-2), decision log 2026-12-22 |

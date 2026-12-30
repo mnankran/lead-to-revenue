@@ -9,32 +9,30 @@
 -- -----------------------------------------------------------------------------
 -- F13 · Purchase events
 -- Question: How many purchase events?
--- Finding:
--- Bytes processed:
--- Run on:
+-- Finding:  Answered by V03b (sql/validations/uniqueness.sql, run 2026-12-29): 5,692.
+-- Bytes processed: see uniqueness.sql
+-- Run on:   not run here
 -- -----------------------------------------------------------------------------
--- your query here
 
 
 -- -----------------------------------------------------------------------------
 -- F14 · Transaction ids
 -- Question: How many distinct ecommerce.transaction_id, and how many are "(not set)"?
--- Finding:
--- Bytes processed:
--- Run on:
+-- Finding:  Answered by V03b and V03c (sql/validations/uniqueness.sql, run 2026-12-29): 4,918 distinct ids, read from
+--           event_params, and 450 purchases with no id. ecommerce.transaction_id is "(not set)" on 883, but 433 of them
+--           have an id in event_params.
+-- Bytes processed: see uniqueness.sql
+-- Run on:   not run here
 -- -----------------------------------------------------------------------------
--- your query here
 
 
 -- -----------------------------------------------------------------------------
 -- F15 · Duplicated transactions
 -- Question: Which transaction_id appear in more than one purchase event?
--- Hint: GROUP BY + HAVING.
--- Finding:
--- Bytes processed:
--- Run on:
+-- Finding:  Answered by V03 (sql/validations/uniqueness.sql, run 2026-12-29): 318 ids, 324 records too many.
+-- Bytes processed: see uniqueness.sql
+-- Run on:   not run here
 -- -----------------------------------------------------------------------------
--- your query here
 
 
 -- -----------------------------------------------------------------------------

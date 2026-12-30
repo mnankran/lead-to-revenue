@@ -218,6 +218,30 @@ checks. QLT-002 now covers nulls only.
 
 See: [data-context.md, V02](data-context.md#57-data-quality-checks-raw-ga4-data) · [REQUIREMENTS.md](../specs/REQUIREMENTS.md)
 
+### 2026-12-29 — One order is one distinct `transaction_id`
+
+**Forced by:** Finding 7. 318 ids appear in more than one purchase event, with 324 records too many.
+
+Each repeated `transaction_id` has only duplicated events: the same user, the same day and the same value. No id is mixed with
+another user, so there is no confusion in the data. That is why the `transaction_id` alone can identify an order, and I am
+using distinct ids: one row per `transaction_id`.
+
+See: [Finding 7](architecture/dataset-findings.md#finding-7) · [data-context.md, V03](data-context.md#57-data-quality-checks-raw-ga4-data)
+
+### 2026-12-29 — Purchases with no order id stay out of orders and revenue
+
+**Forced by:** Finding 7. 450 of the 5,692 purchases have no `transaction_id` and no value.
+
+I am leaving these 450 purchases out of orders and revenue. I do not know whether they really happened, and counting them
+would increase the number of orders without changing the revenue, which would lower the average order value.
+
+I may be leaving out real purchases, mainly from Jan 26 to 31. It is a risk I am taking.
+
+I would already validate this with the GTM team: they are 7.9% of the purchases, and went from 4% to 82% from Jan 26 on. If
+the team confirms they are real purchases, I will review the decision.
+
+See: [Finding 7](architecture/dataset-findings.md#finding-7) · [data-context.md, V03](data-context.md#57-data-quality-checks-raw-ga4-data)
+
 <!-- Entries to write (in first person, in English). The title and "Forced by" are drafted; the reasoning is yours.
 
 ### 2026-11-22 — The product question (Q6) is core, with a fallback if repeat purchase is too rare

@@ -18,9 +18,9 @@ cada número aponta para a query que o produziu, e cada decisão fica registrada
 | Usuários | 270.154 (`user_pseudo_id` distintos) |
 | Sessões | 360.129, ou 1,33 por usuário |
 | Compradores | 4.419 usuários, 1,6% do total |
-| Requisitos | 10 da fase atual (5 de exploração e 5 de qualidade do dado cru), 3 comprovados. Os das próximas fases entram quando cada fase começar |
+| Requisitos | 10 da fase atual (5 de exploração e 5 de qualidade do dado cru), 4 comprovados. Os das próximas fases entram quando cada fase começar |
 
-## Os seis achados
+## Os sete achados
 
 1. **1,1% dos usuários nunca dispararam `session_start`.** São 3.038 usuários com outros eventos, mas sem o evento que marca
    o começo da visita. Por isso as sessões são contadas pela chave usuário + sessão, e não por esse evento.
@@ -34,6 +34,8 @@ cada número aponta para a query que o produziu, e cada decisão fica registrada
    `begin_checkout` dispara mais vezes por pessoa. Os dois contam como um passo só no funil.
 6. **O `add_to_cart` não é confiável antes de 26/11.** Não há nenhum evento em 18 dias, e outros 7 estão incompletos. As taxas de
    conversão do funil usam só os dias a partir de 26/11.
+7. **5,7% das compras são cópias e 7,9% não têm id de pedido.** As cópias têm o mesmo usuário, dia e valor, então fica uma linha
+   por pedido. As 450 compras sem id também não têm valor, e ficam fora dos pedidos e da receita.
 
 ## O método
 

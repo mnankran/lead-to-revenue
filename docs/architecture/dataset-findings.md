@@ -203,6 +203,40 @@ below 13.2. The cause is not known.
 
 ---
 
+<a id="finding-7"></a>
+## Finding 7 — 5.7% of purchases are copies and 7.9% have no order id, so orders need three rules
+
+**Measured.** Purchase events over all 92 days (`sql/validations/uniqueness.sql`, V03 to V03d, run 2026-12-29):
+
+| Days | Purchases | Copies | No id | Orders with an id |
+|---|---:|---:|---:|---:|
+| Nov 1–17 | 836 | 5 | 2 | 829 |
+| **Nov 18–25** | 794 | **278** | 32 | 484 |
+| Nov 26 – Jan 25 | 3,780 | 41 | 184 | 3,555 |
+| **Jan 26–31** | 282 | 0 | **232** | 50 |
+| **Total** | **5,692** | **324 (5.7%)** | **450 (7.9%)** | **4,918** |
+
+- **Copies:** 318 ids are repeated, and every one has the same user, the same day and the same value. No id is shared by two
+  users.
+- **No id:** the 450 purchases have no id in any field and no revenue. All of the 5,242 with an id have revenue.
+- **Where the id is:** in `event_params`, in `int_value` until Nov 12 and in `string_value` from Nov 11 on.
+  `ecommerce.transaction_id` has no id on 456 purchases from Nov 1 to 12 that have one in `event_params`.
+
+**Interpretation.** The copies are one order recorded more than once. They also explain the high purchases of Nov 19–24. The
+purchases with no id are uncertain: the data does not show whether they happened. They went from 4% of the purchases until
+Jan 25 to 82% from Jan 26 to 31, so something changed on that date. The cause is not known.
+
+**What changed.**
+
+- **Silver reads the id from `event_params`**, joining `string_value` and `int_value`, never from `ecommerce.transaction_id`.
+- **Silver keeps one row per `transaction_id`.** The id alone identifies an order, because no id is mixed between users
+  ([decision log, 2026-12-29](../decision-log.md)).
+- **Purchases with no id stay out of orders and revenue**, and their share is reported
+  ([decision log, 2026-12-29](../decision-log.md)). They stay in the funnel, which does not use the order id.
+- **Still open:** whether a user whose only purchase has no id counts as a buyer (Q1, Q3 and Q4).
+
+---
+
 ## Net effect on the plan
 
 | Original plan | Revised |
@@ -213,3 +247,4 @@ below 13.2. The cause is not known.
 | `traffic_source` taken as one fixed channel per user, as Google documents | A rule picks one: the channel of the earliest event, `(data deleted)` kept (Finding 4) |
 | `begin_checkout` and `add_shipping_info` as two funnel steps | One checkout step (Finding 5) |
 | Funnel conversion rates over the 92 days | From Nov 26 only, 67 days (Finding 6) |
+| Orders from `ecommerce.transaction_id` | Id read from `event_params`, one row per id, purchases with no id left out (Finding 7) |
